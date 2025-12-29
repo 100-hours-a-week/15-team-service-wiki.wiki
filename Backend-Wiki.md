@@ -1,7 +1,7 @@
-# 프로젝트 이름 Backend Wiki
+# CommitMe Backend Wiki
 
-### [서비스 바로가기](여기에_서비스_URL_삽입)
-[Backend Repository](여기에_백엔드_레포_URL_삽입)
+### [CommitMe 바로가기(예정)](your-link)
+[Backend Repository](https://github.com/100-hours-a-week/15-team-service-be)
 
 <br />
 
@@ -118,7 +118,9 @@ deploy |
 <br />
 
 ## ERD
-> ERD 이미지 또는 링크 삽입
+> ERD 이미지 삽입
+
+[ERD Cloud (작성중)](https://www.erdcloud.com/d/fCfH9rQqNXPjAtYG2)
 
 <br />
 
@@ -126,6 +128,9 @@ deploy |
 1. [API 인증 흐름](API 인증 흐름 링크)
 2. [API 응답 규격](응답 규격 링크)
 3. [에러 메세지 목록](에러 목록 링크)
+
+- [API 명세서 - Google Sheet (작성중)](https://docs.google.com/spreadsheets/d/1JsrgAgVs8Fo7Fz9zryJ9MeqZxTijdXHMaHkTLxzco58/edit?usp=sharing)
+- [API 명세서 - Swagger (작성중)]()
 
 <br />
 
