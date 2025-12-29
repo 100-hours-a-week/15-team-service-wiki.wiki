@@ -79,6 +79,11 @@
 
 <br>
 
+## ERD 설계
+- [ERD Cloud (작성중)](https://www.erdcloud.com/d/fCfH9rQqNXPjAtYG2)
+
+<br>
+
 ## 하위 위키 보기
-- [Frontend Wiki 바로가기 (예정)](#)
-- [Backend Wiki 바로가기 (예정)](#)
+- [Frontend Wiki 바로가기](https://github.com/100-hours-a-week/15-team-service-wiki/wiki/Frontend-Wiki)
+- [Backend Wiki 바로가기](https://github.com/100-hours-a-week/15-team-service-wiki/wiki/Backend-Wiki)
