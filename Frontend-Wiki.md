@@ -1,7 +1,7 @@
-# 프로젝트 이름 Frontend Wiki
+# CommitMe Frontend Wiki
 
-### [서비스 바로가기](여기에_서비스_URL_삽입)
-[Frontend Repository](여기에_프론트엔드_레포_URL_삽입)
+### [CommitMe 바로가기(예정)](여기에_서비스_URL_삽입)
+[Frontend Repository](https://github.com/100-hours-a-week/15-team-service-fe)
 
 <br />
 
