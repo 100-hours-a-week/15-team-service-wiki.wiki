@@ -1,7 +1,7 @@
-# 프로젝트 이름
+# GitHub 분석을 통한 개발자 취업준비 지원 서비스 📱 CommitMe
 
 ### 프로젝트 기간: 2025.12.22 ~ 2026.03.26 <br>
-### [서비스 바로가기(예정)](your-link)
+### [CommitMe 바로가기(예정)](your-link)
 
 <br>
 
@@ -18,16 +18,16 @@
 <br>
 
 ## 프로젝트 소개
-- **이름**: 프로젝트 이름
-- **목표**: (서비스가 해결하고자 하는 문제 또는 목적)
+- **서비스명**: CommitMe
+- **목표**: GitHub 분석 기반으로 취업 준비의 방향성을 잡아주고, 이력서/면접연습 등으로 개발자 취준생들의 취업 경쟁력을 높여주기 위한 서비스
 
 <br>
 
 ## 주요 기능
-- 기능 1 (예: 모임 개설 / 참여 / 삭제)
-- 기능 2
-- 기능 3
-- 기능 4
+- 기능 1 : 사용자가 기여한 GitHub Repository들의 Commit log 기반 이력서 생성
+- 기능 2 : 작성한 이력서 기반 면접 예상 시나리오 연습 (AI Agent)
+- 기능 3 : AI 채팅을 통해 기존 이력서를 지속적으로 수정 및 개선
+- 기능 4 : 지원기업 맞춤형 이력서 생성 및 면접 시나리오 제공
 
 <br>
 
@@ -35,8 +35,12 @@
 
 | 이름 | 역할 | 주요 업무 |
 |------------------|------|------------|
-| 이름 (예: void.yeon) | 백엔드 | - |
-| 이름 | 프론트엔드 | - |
+| day.hong(홍대의) | PM/클라우드/백엔드 | - 기획 총괄 <br/> - 추가예정 |
+| jun.bae(배준범) | - | - |
+| joy.yoon(윤정온) | - | - |
+| theta.shin(신윤지) | - | - |
+| zero.ahn(안민영) | - | - |
+| ned.hong(홍성진) | - | - |
 
 <br>
 
@@ -45,8 +49,8 @@
 | 분류 | 기술 |
 |------|------|
 | Frontend | Ex) React, TypeScript |
-| Backend | Ex) Spring Boot |
-| DevOps | Ex) GitHub Actions, Docker, Nginx, AWS |
+| Backend | Spring Boot |
+| DevOps | GitHub Actions, Docker, Nginx, AWS |
 
 <br>
 
@@ -54,20 +58,24 @@
 
 | 기간 | 주요 작업 |
 |------|-----------|
-| MM/DD ~ MM/DD | 기획 |
-| MM/DD ~ MM/DD | 디자인 |
-| MM/DD ~ MM/DD | 개발 |
-| MM/DD ~ MM/DD | 테스팅 및 배포 |
+| 12/22 ~ 01/04 | 서비스 기획, 기술 검토 |
+| 01/05 ~ 01/18 | 설계 (ERD, API, 인프라) 세팅 (Git, 서버, 디스콰이엇) |
+| 01/19 ~ 02/01 | MVP 개발 |
+| 02/02 ~ 02/08 | 1차 배포 및 출시 |
+| 02/09 ~ 03/01 | v2 업데이트 개발 |
+| 03/02 ~ 03/08 | 2차 업데이트 배포 |
+| 03/09 ~ 03/22 | v3 업데이트 개발 |
+| 03/23 ~ 03/26 | 3차 업데이트 배포 |
 
 <br>
 
 ## 아키텍처 구조
-> (이미지 혹은 도식 첨부)
+> (이미지 첨부 예정)
 
 <br>
 
 ## API 명세서
-- [Google Sheet](#)
+- [Google Sheet (작성중)](https://docs.google.com/spreadsheets/d/1JsrgAgVs8Fo7Fz9zryJ9MeqZxTijdXHMaHkTLxzco58/edit?usp=sharing)
 
 <br>
 
