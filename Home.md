@@ -40,7 +40,7 @@
 | joy.yoon(윤정온) | - | - |
 | theta.shin(신윤지) | 풀스택 | 기획 <br/> 비즈니스 로직 구현 (추가예정) |
 | zero.ahn(안민영) | 백엔드 | 기획 <br/> 비즈니스 로직 구현 (추가예정) |
-| ned.hong(홍성진) | - | - |
+| ned.hong(홍성진) | AI | 모델 구성 및 최적화 <br/> - 추가예정 |
 
 <br>
 
@@ -49,7 +49,7 @@
 | 분류 | 기술 |
 |------|------|
 | Frontend | Ex) React, TypeScript |
-| Backend | Spring Boot |
+| Backend | Spring Boot , FastAPI|
 | DevOps | GitHub Actions, Docker, Nginx, AWS |
 
 <br>
