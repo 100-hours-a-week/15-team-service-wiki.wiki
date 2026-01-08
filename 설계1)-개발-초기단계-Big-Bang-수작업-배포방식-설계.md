@@ -552,16 +552,16 @@ Ubuntu 22.04 강력권장 / macOS 가능
     14 | 코드 최신화 | ```git fetch --all``` → ```git checkout <branch>``` <br/> → ```git pull --ff-only```
     15 | 빌드 | ```npm run build``` → ```dist/``` 생성 확인
     16 | 릴리즈 디렉터리 생성 | (서버)```ssh ... "mkdir -p /var/www/my-``` <br/> ```app/releases/<TS>"```
-    17 | 빌드 파일 업로드 | ```rsync -avz dist/ ``` <br/> → ```ubuntu@<EC2_IP>:/var/www/my-``` <br/> ```app/releases/<TS>/```
-    18 | 배포 반영 | (서버)```ln -sfn /var/www/my-``` <br/> → ```app/releases/<TS> /var/www/my-``` <br/> ```app/currentsudo systemctl reload nginx```
+    17 | 빌드 파일 업로드 | ```rsync -avz dist/ ``` <br/> ```ubuntu@<EC2_IP>:/var/www/my-``` <br/> ```app/releases/<TS>/```
+    18 | 배포 반영 | (서버)```ln -sfn /var/www/my-``` <br/> ```app/releases/<TS> /var/www/my-``` <br/> ```app/currentsudo systemctl reload nginx```
 
 3. 배포 후 검증 단계
 
     단계 | 할 일 | 명령어 / 포인트
     -- | -- | --
-    19 | 로그 확인 | ```tail -n 100 /var/log/nginx/error.log```
+    19 | 로그 확인 | ```tail -n 100 ``` <br/> ```/var/log/nginx/error.log```
     20 | 헬스 체크 | ```curl -I https://<DOMAIN>/```
-    21 | SPA 라우팅 확인 | ```curl -I https://<DOMAIN>/any-route``` → **200 기대**
+    21 | SPA 라우팅 확인 | ```curl -I https://<DOMAIN>/any-route``` <br/> → **200 기대**
     22 | 브라우저 확인 | 첫 로딩 / 새로고침 / 콘솔 에러
     23 | 배포 완료 공지 | Notion / Discord에 **완료·이슈 여부** 공유
 
@@ -578,16 +578,16 @@ __FastAPI는 서버 내부에서 소스코드를 git pull 하는 방식으로 �
     단계 | 작업 내용 | 명령어 / 방법
     -- | -- | --
     1 | 서버 접속 | ```ssh ubuntu@<SERVER>```
-    2 | 패키지 설치 | ```sudo apt update && sudo apt install -y python3 python3-venv python3-pip nginx```
-    3 | 배포 디렉터리 생성 | ```sudo mkdir -p /opt/myapi/{repo,logs}```
-    4 | 권한 설정 | ```sudo chown -R $USER:$USER /opt/myapi```
-    5 | 코드 가져오기(최초 clone) | ```git clone <REPO_URL> /opt/myapi/repo```
+    2 | 패키지 설치 | ```sudo apt update && sudo apt ``` <br/> ```install -y python3 python3-venv ``` <br/> ```python3-pip nginx```
+    3 | 배포 디렉터리 생성 | ```sudo mkdir -p ``` <br/> ```/opt/myapi/{repo,logs}```
+    4 | 권한 설정 | ```sudo chown -R $USER:$USER ``` <br/> ```/opt/myapi```
+    5 | 코드 가져오기(최초 clone) | ```git clone <REPO_URL> ``` <br/> ```/opt/myapi/repo```
     6 | 가상환경 생성 | ```python3 -m venv /opt/myapi/venv```
-    7 | 의존성 설치(최초) | ```source /opt/myapi/venv/bin/activate && pip install -U pip wheel && pip install -r /opt/myapi/repo/requirements.txt```
+    7 | 의존성 설치(최초) | ```source ``` <br/> ```/opt/myapi/venv/bin/activate && ``` <br/> ```pip install -U pip wheel && ``` <br/> ```pip install -r ``` <br/> ```/opt/myapi/repo/requirements.txt```
     8 | 환경변수 파일 생성 | ```nano /opt/myapi/.env``` (예: ```DATABASE_URL=..., SECRET_KEY=...```)
-    9 | 자동 실행, 복구를 위한 systemd 서비스 등록 | s```udo nano /etc/systemd/system/myapi.service``` (아래 예시)
-    10 | 서비스 활성화/시작 | ```sudo systemctl daemon-reload && sudo systemctl enable --now myapi```
-    11 | Nginx 리버스 프록시 설정 | ```sudo nano /etc/nginx/sites-available/myapi``` → ```sudo ln -s /etc/nginx/sites-available/myapi /etc/nginx/sites-enabled/myapi```
+    9 | 자동 실행, 복구를 위한 systemd 서비스 등록 | ```sudo nano ``` <br/> ```/etc/systemd/system/myapi.service``` (아래 예시)
+    10 | 서비스 활성화/시작 | ```sudo systemctl daemon-reload && ``` <br/> ```sudo systemctl enable --now myapi```
+    11 | Nginx 리버스 프록시 설정 | ```sudo nano /etc/nginx/sites-``` <br/> ```available/myapi``` → ```sudo ln -s ``` <br/> ```/etc/nginx/sites-available/myapi ``` <br/> ```/etc/nginx/sites-enabled/myapi```
     12 | Nginx 설정 테스트/리로드 | ```sudo nginx -t && sudo systemctl reload nginx```
 
 systemd 예시 (```/etc/systemd/system/myapi.service```)
@@ -627,136 +627,463 @@ proxy_set_header X-Forwarded-Proto$scheme;
 
 ```
 
-1. 배포 전 단계
-
-단계 | 작업 내용 | 명령어 / 방법
--- | -- | --
-1 | 서버 접속 | ssh -i <key.pem> ubuntu@<SERVER>
-2 | 기존 서비스 상태 확인 | systemctl status myapi --no-pager
-
 2. 애플리케이션 배포 단계
 
-단계 | 작업 내용 | 명령어 / 방법
--- | -- | --
-3 | 코드 업데이트 | cd /opt/myapi/repogit fetch --all --prunegit checkout <branch/tag>git pull --ff-only
-4 | 가상환경 활성화 | source /opt/myapi/venv/bin/activate
-5 | 의존성 업데이트 | pip install -r requirements.txt
-6 | 서비스 재시작 | sudo systemctl restart myapi
+    단계 | 작업 내용 | 명령어 / 방법
+    -- | -- | --
+    1 | 서버 접속 | ```ssh -i <key.pem> ubuntu@<SERVER>```
+    2 | 코드 업데이트 | ```cd /opt/myapi/repo``` <br/> ```git fetch --all --prune``` <br/> ```git checkout <branch/tag>``` <br/> ```git pull --ff-only```
+    3 | 가상환경 활성화 | ```source /opt/myapi/venv/bin/activate```
+    4 | 의존성 업데이트 | ```pip install -r requirements.txt```
+    5 | 서비스 재시작 | ```sudo systemctl restart myapi```
+
 
 3. 배포 후 검증 단계
 
-단계 | 작업 내용 | 명령어 / 방법
--- | -- | --
-7 | 서비스 상태 확인 | systemctl status myapi --no-pager
-8 | 애플리케이션 로그 확인 | journalctl -u myapi -n 200 --no-pager
-9 | 헬스 체크 | curl -f http://127.0.0.1:8000/health
-10 | 외부 API 확인 | curl -f https://api.example.com/health
-
+    단계 | 작업 내용 | 명령어 / 방법
+    -- | -- | --
+    6 | 서비스 상태 확인 | ```systemctl status myapi --no-pager```
+    7 | 애플리케이션 로그 확인 | ```journalctl -u myapi -n 200 --no-pager```
+    8 | 헬스 체크 | ```curl -f http://127.0.0.1:8000/health```
+    9 | 외부 API 확인 | ```curl -f https://api.example.com/health```
 
 <br/>
 
-# 7. 다운타임 관리
+## 5.5 수행 명령어
+
+### [ BE ]
+
+```
+#!/usr/bin/env bash
+set -euo pipefail
+
+EC2_IP="<EC2_IP>"
+APP_NAME="<APP_NAME>"
+DOMAIN="<DOMAIN>"
+KEY_PATH="$HOME/.ssh/my-key.pem"
+SSH_USER="ubuntu"
+
+LOCAL_JAR="build/libs/${APP_NAME}.jar"
+REMOTE_TMP_JAR="/tmp/${APP_NAME}.jar"
+REMOTE_APP_DIR="/opt/${APP_NAME}"
+REMOTE_CURRENT_JAR="${REMOTE_APP_DIR}/current.jar"
+REMOTE_LOG="${REMOTE_APP_DIR}/shared/logs/app.log"
+
+SSH_CMD=(ssh -i "$KEY_PATH" "${SSH_USER}@${EC2_IP}")
+RSYNC_CMD=(rsync -avz -e "ssh -i $KEY_PATH")
+
+echo "== AWS 키페어 권한 설정 =="
+chmod 400 "$KEY_PATH"
+
+echo "== 서버 환경 확인 + Java 설치(필요 시) + 프로세스 확인 =="
+"${SSH_CMD[@]}" bash -s <<'EOF'
+set -euo pipefail
+
+echo "Server env check"
+lsb_release -a || true
+uname -a
+which java || true
+echo "JAVA_HOME=$JAVA_HOME"
+free -h
+df -h
+
+echo "Install Java 17 (if needed) + check version"
+if ! command -v java >/dev/null 2>&1; then
+  sudo apt update
+  sudo apt install -y openjdk-17-jdk
+fi
+java -version
+
+echo "Current processes"
+ps -ef | head -n 20
+ps -ef | grep java || true
+EOF
+
+echo "== 로컬 빌드 환경 확인 =="
+java -version
+./gradlew -v
+./gradlew --version
+
+echo "== 소스 코드 업데이트 =="
+git checkout main
+git pull origin main
+
+echo "== 빌드 수행 =="
+./gradlew clean build
+
+if [[ ! -f "$LOCAL_JAR" ]]; then
+  echo "ERROR: 빌드 산출물(JAR)을 찾을 수 없습니다: $LOCAL_JAR"
+  exit 1
+fi
+
+echo "== 빌드 파일 인스턴스에 복사 (rsync) =="
+"${RSYNC_CMD[@]}" "$LOCAL_JAR" "${SSH_USER}@${EC2_IP}:${REMOTE_TMP_JAR}"
+
+echo "== 서버 접속 -> 기존 프로세스 중단 -> 실행 -> 로그 확인 =="
+"${SSH_CMD[@]}" bash -s <<EOF
+set -euo pipefail
+
+APP_NAME="$APP_NAME"
+REMOTE_APP_DIR="$REMOTE_APP_DIR"
+REMOTE_TMP_JAR="$REMOTE_TMP_JAR"
+REMOTE_CURRENT_JAR="$REMOTE_CURRENT_JAR"
+REMOTE_LOG="$REMOTE_LOG"
+
+sudo mkdir -p "\$REMOTE_APP_DIR/shared/logs" "\$REMOTE_APP_DIR/releases"
+sudo chown -R "$SSH_USER:$SSH_USER" "\$REMOTE_APP_DIR"
+
+echo "[13] Stop existing process (current.jar)"
+if pgrep -af "current.jar" >/dev/null 2>&1; then
+  sudo pkill -f "current.jar" || true
+  sleep 2
+fi
+
+echo "Move jar to releases + update current.jar"
+TS=\$(date +%Y%m%d_%H%M%S)
+NEW_JAR="\$REMOTE_APP_DIR/releases/\${APP_NAME}_\${TS}.jar"
+mv "\$REMOTE_TMP_JAR" "\$NEW_JAR"
+ln -sfn "\$NEW_JAR" "\$REMOTE_CURRENT_JAR"
+
+echo "Start app (nohup)"
+nohup java -jar "\$REMOTE_CURRENT_JAR" > "\$REMOTE_LOG" 2>&1 &
+
+echo "Tail logs"
+sleep 2
+tail -n 200 "\$REMOTE_LOG" || true
+EOF
+
+echo "== 헬스 체크 API 호출 =="
+curl -i -X GET "https://${DOMAIN}/api/ping"
+
+echo "✅ Done."
+```
+
+### [ FE ]
+
+```
+#!/usr/bin/env bash
+set -euo pipefail
+
+EC2_IP="<EC2_IP>"
+SSH_KEY="$HOME/.ssh/my-key.pem"
+SSH_USER="ubuntu"
+
+APP_ROOT="/var/www/my-app"
+RELEASES_DIR="$APP_ROOT/releases"
+CURRENT_LINK="$APP_ROOT/current"
+
+BRANCH="<branch>"
+DOMAIN="<DOMAIN>" 
+
+BUILD_DIR="dist"     
+
+TS="$(date +%Y%m%d%H%M%S)"
+REMOTE_RELEASE="$RELEASES_DIR/$TS"
+
+# 1) SSH 키 권한
+chmod 400 "$SSH_KEY"
+
+# 2) 원격 서버: OS 업데이트 + Node(nvm) + nginx + 디렉토리 준비
+ssh -i "$SSH_KEY" "$SSH_USER@$EC2_IP" bash -s <<EOF
+set -euo pipefail
+
+# OS update/upgrade
+sudo apt update && sudo apt -y upgrade
+
+# nvm 설치 (없으면)
+if [ ! -d "\$HOME/.nvm" ]; then
+  curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
+fi
+
+# nvm 로드
+export NVM_DIR="\$HOME/.nvm"
+[ -s "\$NVM_DIR/nvm.sh" ] && . "\$NVM_DIR/nvm.sh"
+
+# Node 18 설치/고정
+nvm install 18
+nvm alias default 18
+
+# nginx 설치/자동시작
+sudo apt install -y nginx
+sudo systemctl enable --now nginx
+
+# 배포 디렉토리
+sudo mkdir -p "$RELEASES_DIR"
+sudo chown -R $SSH_USER:$SSH_USER "$APP_ROOT"
+
+EOF
+
+# 3) 로컬: Node/npm 확인 + 의존성 + 코드 최신화 + 빌드
+node -v
+npm -v
+
+git fetch --all
+git checkout "$BRANCH"
+git pull --ff-only
+
+npm ci
+npm run build
+
+test -d "$BUILD_DIR"  # dist/ 존재 확인
+
+# 4) 원격 서버: 릴리즈 디렉터리 생성
+ssh -i "$SSH_KEY" "$SSH_USER@$EC2_IP" "mkdir -p '$REMOTE_RELEASE'"
+
+# 5) rsync로 빌드 산출물 업로드
+rsync -avz "./$BUILD_DIR/" \
+  -e "ssh -i $SSH_KEY" \
+  "$SSH_USER@$EC2_IP:$REMOTE_RELEASE/"
+
+# 6) 배포 반영: current 링크 교체 + nginx reload
+ssh -i "$SSH_KEY" "$SSH_USER@$EC2_IP" bash -s <<EOF
+set -euo pipefail
+ln -sfn "$REMOTE_RELEASE" "$CURRENT_LINK"
+sudo systemctl reload nginx
+EOF
+
+echo "✅ Deploy done. release=$TS"
+```
+
+### [ AI ] - 최초 배포
+```
+#!/usr/bin/env bash
+set -euo pipefail
+
+# 설정값 (필요한 것만 수정)
+SERVER="ubuntu@<SERVER>"
+REPO_URL="<REPO_URL>"
+
+APP_ROOT="/opt/myapi"
+REPO_DIR="$APP_ROOT/repo"
+VENV_DIR="$APP_ROOT/venv"
+LOG_DIR="$APP_ROOT/logs"
+
+# 서버에서 최초 세팅 수행
+ssh "$SERVER" bash -s <<EOF
+set -euo pipefail
+
+# 1) 패키지 설치
+sudo apt update
+sudo apt install -y python3 python3-venv python3-pip nginx git
+
+# 2) 디렉터리 생성 + 권한
+sudo mkdir -p "$APP_ROOT"/{repo,logs}
+sudo chown -R "\$USER:\$USER" "$APP_ROOT"
+
+# 3) 코드 clone (이미 있으면 스킵)
+if [ ! -d "$REPO_DIR/.git" ]; then
+  git clone "$REPO_URL" "$REPO_DIR"
+fi
+
+# 4) 가상환경 생성 (이미 있으면 스킵)
+if [ ! -f "$VENV_DIR/bin/activate" ]; then
+  python3 -m venv "$VENV_DIR"
+fi
+
+# 5) 의존성 설치(최초)
+source "$VENV_DIR/bin/activate"
+pip install -U pip wheel
+pip install -r "$REPO_DIR/requirements.txt"
+
+# 6) systemd / nginx는 '이미 설정되어 있음' 전제
+# - myapi.service 등록/enable은 수동(또는 별도 스크립트)로 해둔 상태라고 가정
+# - nginx site 설정/enable도 동일
+
+echo "✅ bootstrap done"
+EOF
+```
+
+### [ AI ] - 재배포
+```
+#!/usr/bin/env bash
+set -euo pipefail
+
+# 설정값 (필요한 것만 수정)
+SERVER="ubuntu@<SERVER>"
+REF="<branch/tag>"   # 예: main, v1.2.3
+
+APP_ROOT="/opt/myapi"
+REPO_DIR="$APP_ROOT/repo"
+VENV_DIR="$APP_ROOT/venv"
+
+# 서버에서 업데이트 + 재시작
+ssh "$SERVER" bash -s <<EOF
+set -euo pipefail
+
+cd "$REPO_DIR"
+git fetch --all --prune
+git checkout "$REF"
+git pull --ff-only
+
+source "$VENV_DIR/bin/activate"
+pip install -r requirements.txt
+
+sudo systemctl restart myapi
+
+echo "✅ deploy done (ref=$REF)"
+EOF
+```
+
+<br/>
+# 6. 다운타임 관리
 ## 다운타임 발생 구간 시점 및 정의
 
 - 기존 운영 서버의 프로세스 종료 시점부터, 신규 버전의 애플리케이션이 완전히 구동되어 정상적인 트래픽 처리가 가능한 시점까지의 시간
 - 무중단 배포 인프라가 없으므로 다운타임이 생기면 사용자는 서비스에 접속할 수 없으며 502 Bad Gateway 오류를 경험하게 됨
 
-## 컴포넌트별 예상 다운타임 (v1 기준)
+## 예상 다운타임 (v1 기준)
 
-### 백엔드
-
-구분 | 소요 시간 | 근거
--- | -- | --
-코드 업데이트 | 약 2 ~ 5초 | [Step 3. 코드 업데이트]실행중인 코드 파일이 변경되는 순간 요청이 들어오면 ImportError나 로직 충돌이 발생할 수 있음
-의존성 업데이트 | 약 30초 ~ 2분 | [Step 5. 의존성 업데이트]앱은 구버전으로 돌고 있는데 라이브러리는 신버전으로 교체되면 런타임 에러 급증 가능성이 있음
-재시작 | 약 5 ~ 15초 | [Step 6. 서비스 재시작]기존 프로세스 종료 후 새 프로세스가 포트를 다시 잡을때까지 NginX가 502 Bad Gateway를 반환
-총 다운타임 | 약 30 ~ 2분 | 의존성 설치가 오래 걸릴수록 위험 구간이 길어짐
-
-
-### 프론트엔드
+### [ BE ]
 
 구분 | 소요 시간 | 근거
 -- | -- | --
-빌드 | - | [Step 9. 빌드]로컬(또는 CI 서버)에서 수행되므로 운영 서버 영향 없음
-빌드 파일 업로드 | - | [Step 11. 빌드 파일 업로드]새로운 폴더(releases/<TS>)에 업로드하므로 현재 서비스 중인 폴더(current) 영향 없음
-배포 반영 | 1초 이내 | [Step 12. 배포 반영]리눅스 파일 시스템의 심볼릭 링크 교체는 원자적(Atomic)으로 일어나므로 사실상 즉시 변경됨
-총 다운타임 | 약 0초 | -
+의존성 업데이트 (거의 초기) | 약 30초 ~ 2분 | 서버에 의존성이 업데이트가 안되어 있는 경우 다시 설치하는데 걸리는 시간
+```.jar``` 빌드 | 약 20초 ~ 40초 | ```./gradlew clean build``` 를 통해 로컬에서 자바 빌드 파일을 생성하는데 걸리는 시간
+스프링부트 애플리케이션 재시작 | 약 1분 | ```nohup java -jar ...``` 실행 직후 JVM 기동 및 애플리케이션이 포트를 잡기 까지의 시간
+이외 프로세스 | 약 10초 ~ 20초 | 시간이 오래걸리는 위 주요 프로세스들을 제외한 모든 세부 프로세스들을 실행하는데 걸리는 시간 합
 
-- reload 방식으로 연결은 유지됨
-- 예상 다운타임 0초이지만 사용자가 배포 순간 클릭을 하게 되면 일시적으로 에러 가능성이 있음(새로고침하면 해결됨)
+- 의존성이 설치가 안된 초기 배포 전체 시간 = 약 2분 ~ 3분
+- 의존성 설치 이후 재배포 전체 시간 = 약 1분 30초 ~ 2분
+- 다운타임
+    
+    : 그 중 스프링부트 애플리케이션이 멈추는 구간은 프로세스 킬 직후 바로 스프링부트 애플리케이션 재시작하기 까지의 시간 뿐 = 약 1분
 
-### AI
+### [ FE ]
 
 구분 | 소요 시간 | 근거
 -- | -- | --
-서비스 종료 (Stop) | 1~5초 | • systemctl restart 실행 시 기존 프로세스에 종료 신호(SIGTERM)를 보냄• 현재 처리 중인 추론 요청을 마무리하거나, GPU 메모리를 해제하는 데 시간이 소요
-라이브러리 로딩 (Import) | 5~10초 | • Python 실행 후 import torch, import tensorflow 등 거대 AI 라이브러리를 메모리에 올리는 시간
-모델 로딩 (Load Weights) | 수십 초 ~ 수 분(핵심) | • 가장 치명적인 구간• 디스크에서 수 GB의 모델 가중치(Weights)를 읽어와 RAM/VRAM에 적재하는 물리적 시간이 필요• 예: 7B LLM 모델 로딩 시 GPU 환경에서도 30초 이상 소요될 수 있음
-Nginx 연결 (Bind) | 즉시 | • Uvicorn이 구동 완료되어 8000 포트를 열면 Nginx가 즉시 연결
-총 다운타임 | 약 30초 ~ 3분 이상- AI 모델 크기에 비례 | • 모델이 작으면(ResNet 등) 20초, 크면(LLM) 3분 이상 Nginx가 502 Bad Gateway를 return
+의존성 업데이트 (거의 초기) | 약 1분 ~ 2분 | 서버에 의존성이 설치가 안되어 있는 경우 다시 설치Node.js (nvm) 설치 + Node 18 다운로드 + ```npm ci```
+빌드 | 약 10초 ~ 20초 | 로컬(또는 CI 서버)에서 ```npm run build``` 수행
+빌드 파일 업로드 | 약 10초 ~ 20초 | 서버 내부의 배포 폴더(```releases/<TS>```)에 업로드
+이외 프로세스 | 약 10초 ~ 20초 | 시간이 오래걸리는 위 주요 프로세스들을 제외한 모든 세부 프로세스들을 실행하는데 걸리는 시간 합
 
+- 의존성이 설치가 안된 초기 배포 전체 시간 = 약 2분 ~ 3분
+- 의존성 설치 이후 재배포 전체 시간 = 약 30초 ~ 1분
+- 다운타임
+    
+    : 프론트엔드는 새버전 빌드 파일을 서버 내 릴리즈 디렉토리에 업데이트한 후 NginX를 리로드하는 방식으로 진행한다. 이 과정은 약 1~2초로 다운타임은 거의 발생하지 않는다.
 
-## 서비스 운영에 미치는 영향
+### [ AI ]
 
-### 1. 사용자 경험 저하
+구분 | 소요 시간 | 근거
+-- | -- | --
+의존성 업데이트 (거의 초기) | 약 1분 ~ 2분 | ```pip install -r requirementes.txt``` 로 의존성을 설치 및 wheel 빌드에 걸리는 시간
+가상환경 생성 | 약 5초 | ```python3 -m venv```
+가상환경 활성화 | 약 10초 | ```source venv/bin/activaate```
+애플리케이션 재기동 | 약 30초 ~ 1분 | Python 앱 기동, 포트 바인딩 완료, systemd 재기동까지 걸리는 시간
+이외 프로세스 | 약 10초 ~ 20초 | 시간이 오래걸리는 위 주요 프로세스들을 제외한 모든 세부 프로세스들을 실행하는데 걸리는 시간 합
 
-- 배포 시점에 서비스에 접근하는 순간 502 Bad Gateway 에러가 노출되어 사용자의 신뢰도가 저하됨. 특히 배포 인지가 없는 일반 사용자의 경우 서비스 장애로 인식할 가능성이 높음
+- 의존성이 설치가 안된 초기 배포 전체 시간 = 약 1분 40초 ~ 3분 30초
+- 의존성 설치 이후 재배포 전체 시간 = 약 40초 ~ 1분 30초 (의존성 변경분 반영 설치 시간 고려)
+- 다운타임
+    
+    : 실질적으로 AI 애플리케이션이 구동을 멈추는 구간은 코드, 가상환경, 의존성 업데이트 후 애플리케이션을 재가동할 때 뿐 = 약 30초 ~ 1분
 
-### 2. 트랜잭션 중단 및 데이터 불일치
+### 정리
 
-- 이력서 생성 같은 중요 로직을 수행하던 중 배포가 시작되면, 요청은 서버에 도달했으나 코드가 변경되어 로직이 실패하거나 데이터 일부만 저장될 수 있음
+  | 재배포 전체 프로세스 | 재배포 다운타임
+-- | -- | --
+BE 재배포 | 약 1분 30초 ~ 2분 | 약 1분
+FE 재배포 | 약 30초 ~ 1분 | 약 1~2초
+AI 재배포 | 약 40초 ~ 1분 30초 | 약 30초 ~ 1분
 
-### 3. 롤백 비용 증가
+⇒ 각각의 애플리케이션을 따로 재배포 할 경우 다운타임은 BE / FE / AI이 각각 120초 / 60초 / 90초
+⇒ 이 수치는 높은 수치는 아니며, 사용자가 적은 야간시간에 배포 시 충분히 감수 가능한 시간이다.
 
-- 배포 후에 치명적 버그가 발견되면 다시 코드를 수정하고 재배포를 위해 전체 프로세스를 반복해야 하므로 장애 시간이 2배 이상 증가하는 구조적인 문제가 있음
+- 하지만 배포 변경사항에, 각각의 애플리케이션 간에 의존성이 존재할 경우
+- 모든 애플리케이션을 종료하고 유기적인 순서에 맞춰 재배포 해야 한다.
+- 이 경우, 각 애플리케이션 재배포 전체 프로세스를 합한 만큼의 시간이 걸릴 수 있다 = 약 3분 10초 ~ 4분 30초
 
-### 4. Chunk Load Error (청크 로드 에러)
+## 서비스 운영 영향
+1. 사용자 경험 저하
 
-- 프론트엔드 배포 직후 사용자가 보고있던 기존 화면에서 신규 JS Chunk 요청 시 404 발생되면 화면 white-out 또는 기능 불능 상태가 되어 강제로 새로고침을 해야함
+- 배포 시점에 서비스에 접근하는 순간 502 Bad Gateway 에러가 노출되어 서비스 장애로 인식 가능하며, 사용자 경험을 해침
 
-### 5. API 불일치
+2. 트랜잭션 중단 및 데이터 불일치
+
+- 이력서 생성 같은 중요 로직을 수행하던 중 배포가 시작되면, 요청은 서버에 도달했으나 코드가 변경되어 DB저장이 실패하거나 데이터 일부만 저장될 수 있음
+
+3. 롤백 비용 증가 
+
+- 단일인스턴스 빅뱅배포를 사용하는 상황에서 다운타임은 아주 치명적이다.
+- 배포 후에 치명적 버그가 발견되면 다시 롤백으로 재배포 후, 디버깅하고 재배포해야 하므로 다운타임이 3배 가 되는 문제가 있음
+
+4. API 불일치
 
 - 프론트엔드는 배포되었는데 백엔드는 아직 배포가 되지 않았다면 요청 규격이 맞지 않아 기능 장애가 발생할 수도 있음
+- 이 경우 전체 애플리케이션을 다운 후 재배포 후 서비스 릴리즈를 해야하거나, 개발자가 수동으로 순서를 엄밀히 조정해야 함. 전자의 경우 시간이 오래걸리고, 후자의 경우 오류발생가능성이 훨씬 높아짐
 
 ## 피해를 최소화하기 위한 전략
 
 1. 배포를 시작하기 전 사전공지
     - 배포 시간을 명시하고 서비스 일시 중단됨을 사전에 공지함
 2. 배포 시간 제한
-    - 트래픽이 가장 적은 야간 시간대에 배포
-3. 배포 순서 고정
-    - AI 서버, 백엔드, 프론트엔드
-    - API 불일치 리스크 최소화
-4. 무중단 시도
-    - 프론트엔드: Atomic symlink 교체 유지
-    - AI: Volume 캐싱 적용
-    - Runpod: Min Workers ≥ 1 고려
+    - 트래픽이 가장 적은 야간 시간대에 배포하여 영향 범위를 최소화 해야함
+3. 애플리케이션 별 배포
+    - 단일 인스턴스 기반 Big Bang 배포 구조상 완전한 무중단은 불가능함.
+    - 재배포 내용이 애플리케이션간 의존성이 없는 경우에는 개별적으로 배포가 가능하므로, 다운타임 최소화를 위해 재배포가 필요한 애플리케이션만 중단 후 배포한다.
+4. v2 이상에서 **무중단 배포 인프라 도입을 전제로 개선 예정**
 
-### 구조적 한계 및 기술적 판단
+# 7.  v1 빅뱅 배포방식 - 긴급 롤백 방법 (완료)
 
-- 단일 인스턴스 기반 Big Bang 배포 구조상
-    
-    완전한 무중단은 불가능
-    
-- 다운타임 제거를 위해서는 아래 중 최소 1개 필요
-    - 다중 인스턴스 + 로드밸런서
-    - Blue-Green 또는 Rolling 배포
-    - AI Warm Pool 유지
+## 1. 사전 준비(배포 시 필수 절차로 백업 단계 추가 필요)
 
-### 결론
+- 백업 파일
+    - 구버전 실행 파일 : resume-server-v1.1.0.jar
+    - 백업 경로: /home/ubuntu/backup 에 버전별로 보관
 
-- v1 배포 구조는 **다운타임 발생을 전제로 한 빅뱅 수작업 배포 설계**
-    - 단일 인스턴스의 재시작은 다운타임을 피할 수 없음
-    - 다중 인스턴스 + 로드밸런서
-- 가장 치명적인 병목은 **AI 모델 로딩 구간**
-- 운영 리스크는 인지된 상태이며
-    - 사전 공지
-    - 야간 배포
-    - 캐싱 전략
-        
-        으로 피해를 제한함
-        
-- v2 이상에서 **무중단 배포 인프라 도입을 전제로 개선 예정**
+## 2. 롤백 수행 절차
+
+- 목표 복구 시간 : 3분 이내
+- Step 1. 응답 없는 서버 강제 종료
+    - 서버가 요청을 처리하느라 바빠서 정상 종료 명령어가 먹히지 않을 확률이 높음
+
+    ```
+    # 1. 서버 접속
+    ssh ubuntu@<EC2_IP>
+
+    # 2. CPU 점유율 확인 (범인 색출)
+    top -b -n 1 | grep java
+    # -> %CPU가 99.9% 찍고 있는 것 확인
+
+    # 3. 프로세스 강제 종료 (Hard Kill)
+    # 좀비처럼 버티고 있으므로 즉결 처형
+    kill -9 <PID>
+    ```
+
+- Step 2. 실행 파일 교체
+    - 신규 버전 이름을 변경 후, 기존 버전의 애플리케이션 파일을 다시 복구
+
+    ```
+    cd /home/ubuntu/app
+
+    # 1. 문제의 신규 버전 이름 변경 (삭제 금지 - 추후 원인 분석용)
+    mv resume-server-v1.2.0.jar resume-server-v1.2.0.jar.cpu_spike
+
+    # 2. 백업해둔 구버전을 복구
+    cp /home/ubuntu/backup/resume-server-v1.1.0.jar ./resume-server-v1.1.0.jar
+    ```
+
+- Step 3. 구버전 재기동
+    - 안정적인 구버전을 실행
+
+    ```
+    # 1. 구버전 실행
+    echo "Rollback to v1.1.0 (Disable PDF Feature)..."
+    nohup java -jar -Dspring.profiles.active=prod resume-server-v1.1.0.jar > app.log 2>&1 &
+
+    # 2. 로그 확인 (정상 기동 여부)
+    tail -f app.log
+    ```
+
+    - 만약 신규버전 배포 과정에서 **DB 구조(Schema)를 이미 변경해버렸다면**, 단순히 JAR 파일만 구버전으로 돌린다고 해결되지 않음. (구버전 코드가 변경된 DB 스키마를 못 읽어서 에러 발생)
+    - **DB 스냅샷 활용:** 배포 직전 AWS RDS의 '스냅샷(Snapshot)'을 찍어두고, 코드 롤백으로 해결이 안 되면 **DB 자체를 배포 전** 시점으로 복원합니다. (이 경우 다운타임이 30분 이상으로 길어질 수 있음)
+
+## 3. 롤백 후속 조치
+1. 사용자 공지: "신규 기능의 불안정으로 인해 이전 버전으로 임시 복구되었습니다. 불편을 드려 죄송합니다."
+2. DB 확인: 장애 발생 시간 동안 데이터가 유실되었는지 DB 확인.
+3. 신규버전 디버깅 및 근본 원인 해결 (v1.3.0 계획)
+4. 다음 배포 주기에 신규버전과 함께 재배포
 
 <br/>
 
@@ -765,6 +1092,15 @@ Nginx 연결 (Bind) | 즉시 | • Uvicorn이 구동 완료되어 8000 포트�
 <br/>
 
 # 9. (추후) 현행 방식 평가 및 자동화 비교
+
+: 향후 해당 배포방식 사용 후 느낀 개선 필요성을 명확히 짚어내기
+
+: 이 방식으로 인해 발생한 문제점을 정량적/구체적으로 분석 (예: *"*현재 **일일 **배포량 *1*건 **수준으로 **수작업으로도 **처리 **가능하나*,* 배포 **시 **약 *5*분간 **서비스 **중단 **발생*"* 등)
+
+: 수작업 배포와 자동화 배포를 비교한 **표**
+
+→ FE 의 경우 소스코드를 다 올림. 하지만 빅뱅배포라 git 깔아야 하는건 비효율.
+
 
 <br/>
 
