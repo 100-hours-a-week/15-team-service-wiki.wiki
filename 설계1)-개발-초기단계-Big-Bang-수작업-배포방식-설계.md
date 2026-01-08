@@ -256,8 +256,8 @@ t4g.large 인스턴스 1대로 모든 애플리케이션(AI 추론 제외)을 �
     Spring Boot | 1GB | 2GB
     NginX | 50MB | 150MB
     FastAPI | 200MB | 500MB
-    OS | 1GB | 1.5MB
-    총 계 | 2.25GB | 4.15MB
+    OS | 1GB | 1.5GB
+    총 계 | 2.25GB | 4.15GB
 
     - **Spring Boot 애플리케이션**
         - JVM 기반으로 동작하며, 힙 메모리(Xmx) 외에도 Metaspace, 스레드 스택, 네이티브 메모리 등을 포함한 RSS(실제 프로세스 메모리 사용량) 기준으로는 메모리 사용량이 힙 크기보다 크게 나타난다. 일반적으로 Xmx를 1GB로 가정했을 시 프로세스 전체 사용 메모리는 구현방식에 따라 1.2~1.8GB 까지 가능하다.
@@ -298,7 +298,7 @@ t4g.large 인스턴스 1대로 모든 애플리케이션(AI 추론 제외)을 �
 
 ---
     
-## 4.3. RDS
+## 3.3. RDS
 
 MySQL을 단일 인스턴스 서버내부에 설치하지 않고 MVP 단계부터 RDS로 분리하여 사용한 이유
 
@@ -319,7 +319,7 @@ MySQL을 단일 인스턴스 서버내부에 설치하지 않고 MVP 단계부�
 
 ---
 
-## 4.4 NginX
+## 3.4 NginX
 
 : BE, AI 서버로의 라우팅 기능과 함께 **FE 정적리소스까지 서빙하는 웹서버**의 기능을 하는 리버스 프록시가 필요하다.
 
@@ -356,14 +356,14 @@ MySQL을 단일 인스턴스 서버내부에 설치하지 않고 MVP 단계부�
 
 ---
 
-## 4.5. FastAPI
+## 3.5. FastAPI
 
 - 비동기 AI모델 응답 : FastAPI는 비동기를 지원해 LLM 응답과 같이 I/O 대기 시간이 큰 워크로드에서 높은 동시성을 달성할 수 있으며, python 기반 프레임워크이기 때문에 python이 주류인 여러 AI 라이브러리와 통합이 수월하다.
 - 애플리케이션 분리 및 개발 분담 : BE 서버에서 AI모델을 바로 호출할 수 있지만, AI모델을 호출하는 서버를 따로 분리함으로서 기능별 분리, 디버깅, 개발이 가능하고 오류발생 시 제어가 수월하다. 또한, AI 담당 인원이 BE와 별개로 개발을 진행해 분업이 용이하고 빠른 MVP 배포가 가능하다.
 
 ---
 
-## 4.6. LLM API
+## 3.6. LLM API
 
 - MVP 모델은 빠른 배포가 중요하다. AI 모델 최적화가 완료될 때 까지 기다리지 않고 우선 기능이 가능한 외부 LLM API를 호출하는 방식을 통해 “이력서 생성 기능”을 구현하여 서비스를 제공한다.
 - 초기 배포 상황에서 AI 모델을 서빙할 인프라를 구성하는데 드는 시간 및 인프라 리소스를 절약한다.
@@ -371,7 +371,7 @@ MySQL을 단일 인스턴스 서버내부에 설치하지 않고 MVP 단계부�
 
 ---
 
-## 4.7. Route53
+## 3.7. Route53
 
 - HTTPS로의 확장을 위해서는 인증서를 발급해야 하고, 이를 위해서는 도메인이 반드시 필요하다.
 - 대부분의 인프라가 AWS 위에서 동작하기 때문에 AWS에서 제공하는 Route53을 사용하면 AWS내 여러 서비스와 인프라를 쉽게 하나의 도메인으로 관리할 수 있으며 DNS 기반 고급 라우팅 정책을 적용할 수 있다.
@@ -379,7 +379,7 @@ MySQL을 단일 인스턴스 서버내부에 설치하지 않고 MVP 단계부�
 
 <br/>
 
-# 5. 배포 방식 다이어그램
+# 4. 배포 방식 다이어그램
 
 <img width="946" height="270" alt="Screenshot 2026-01-07 at 10 04 29 PM" src="https://github.com/user-attachments/assets/305b235d-79d5-41dd-9207-0d7460c658d7" />
 
@@ -390,9 +390,9 @@ MySQL을 단일 인스턴스 서버내부에 설치하지 않고 MVP 단계부�
 
 <br/>
 
-# 6. 배포
+# 5. 배포
 
-## 6.1. 배포 기본 정보
+## 5.1. 배포 기본 정보
 
 배포 대상 | BE API, FE WAS, Chat Server, AI Server
 -- | --
@@ -403,7 +403,7 @@ MySQL을 단일 인스턴스 서버내부에 설치하지 않고 MVP 단계부�
 배포 시점 | - MVP 초기 배포- 주요 기능 수정 시- 버그 픽스 시
 예상 다운타임 | [BE] 약 1~2분[FE] [AI]
 
-## 6.2. 배포 담당 역할
+## 5.2. 배포 담당 역할
 *수동 배포는 기본적으로 클라우드 팀원이 담당하는 것을 원칙으로 한다.
 
 역할 | 담당자 | 주요 책임
@@ -412,7 +412,7 @@ MySQL을 단일 인스턴스 서버내부에 설치하지 않고 MVP 단계부�
 검증 담당자 | BE : day <br/> FE : joy <br/> AI : jun | 배포 후 서버 기능 확인 및 검증
 유지 담당자 | BE : day <br/> FE : joy <br/> AI : jun | 주기적 서버 상태 점검, 헬스 체크, 장애 발견시 공지 및 조치
 
-## 6.3. 사용 도구
+## 5.3. 사용 도구
 
 클라우드 | AWS
 -- | --
@@ -444,112 +444,153 @@ nohup
 Ubuntu 22.04 강력권장 / macOS 가능
 
 
-## 6.4. 배포 절차
+## 5.4. 배포 절차
 
 ### 백엔드 : Spring Boot 로컬 빌드 후 배포
+다운타임 최소화를 위해 배포절차를 최적화 함
+- 서버 기존 프로세스 중단 전에 배포환경 확인, 세팅, 빌드 수행, 빌드파일 업로드등을 모두 끝낸 후
+- 서버 기존 프로세스 중단 및 직후에 새로운 애플리케이션 실행
 
 1. 사전 준비 단계
+    단계 | 작업 내용 | 명령어 예시 / 방법
+    -- | -- | --
+    1 | 배포 공지 | Notion / Discord 공지
+    2 | AWS 키페어 확인 | ```chmod 400 ~/.ssh/my-key.pem```
+    3 | 서버 접속 | ```ssh -i ~/.ssh/my-key.pem ubuntu@<EC2_IP>```
+    4 | 서버 실행 환경 일치 확인 | ```lsb_release -a``` / ```uname -a``` / ```java -version``` / <br/> ```which java``` / ```echo $JAVA_HOME``` / ```free -h``` / ```df -h```
+    5 | 불일치 시 다운 | ```sudo apt install -y openjdk-17-jdk``` <br/> ```java —version``` / <br/> ```sudo apt install -y nginx```
+    6 | Nginx 자동 시작 | ```sudo systemctl enable --now nginx```
+    7 | 현재 실행 중 프로세스 확인 | ```ps -ef```
+      | 서버 exit | ```exit```
 
-단계 | 작업 내용 | 명령어 / 방법
--- | -- | --
-1 | 배포 공지 | Notion / Discord 공지
-2 | AWS 키페어 확인 |  
-3 | 서버 접속 |  
-4 | 서버 실행 환경 일치 확인 |  
-5 | 현재 실행 중 프로세스 확인 |  
-6 | 서버 exit
+    ```
+    server {
+        listen 80;
+        server_name example.com;
+		
+        root /var/www/my-app;
+        index index.html;
+		
+        location /api/ {
+            proxy_pass http://127.0.0.1:8080/;
+
+            proxy_http_version 1.1;
+
+            proxy_set_header Host              $host;
+            proxy_set_header X-Real-IP         $remote_addr;
+            proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+
+            proxy_connect_timeout 10s;
+            proxy_read_timeout    60s;
+            proxy_send_timeout    60s;
+        }
+    }
+    ```
+    Nginx.conf 백엔드 정적 배포 설정 예시
 
 2. 애플리케이션 배포 단계
 
-단계 | 작업 내용 | 명령어 / 방법
--- | -- | --
-7 | 로컬 빌드 환경 일치 확인 |  
-8 | 소스 코드 업데이트 |  
-9 | 빌드 수행 |  
-10 | 빌드 파일 인스턴스에 복사 |  
-11 | 서버 접속 |  
-12 | 애플리케이션 실행
+    단계 | 작업 내용 | 명령어 예시 / 방법
+    -- | -- | --
+    8 | 로컬 빌드 환경 일치 확인 | ```java -version``` / ```./gradlew -v``` /  ```./gradlew --version``` <br/>불일치 시 중단 후 공지
+    9 | 소스 코드 업데이트 | ```git checkout main``` → ```git pull origin main```
+    10 | 빌드 수행 | ```./gradlew clean build```
+    11 | 빌드 파일 인스턴스에 복사 | ```rsync -avz``` <br/> ```build/libs/<APP_NAME>.jar``` <br/> ```ubuntu@<EC2_IP>:/tmp/<APP_NAME>.jar```
+    12 | 서버 접속 | ```ssh -i ~/.ssh/my-key.pem ubuntu@<EC2_IP>```
+    13 | 기존 프로세스 중단 | ```pgrep -af "current.jar" && sudo pkill -f "current.jar"```
+    13 | 애플리케이션 실행 | ```nohup java -jar /opt/<APP_NAME>/current.jar```
 
 3. 배포 후 검증 단계
 
-단계 | 작업 내용 | 명령어 / 방법
--- | -- | --
-13 | 로그 확인 |  
-14 | 서버 exit |  
-15 | 헬스 체크 API 호출 |  
-16 | 주요 기능 테스트 |  
-17 | 배포 완료 공지
+    단계 | 작업 내용 | 명령어 / 방법
+    -- | -- | --
+    14 | 로그 확인 | ```tail -n 200``` <br/> ```/opt/<APP_NAME>/shared/logs/app.log```
+    15 | 서버 exit | ```exit```
+    16 | 헬스 체크 API 호출 | ```curl -i -X GET https://<DOMAIN>/api/ping```
+    17 | 배포 완료 공지 | Notion / Discord 공지
 
 ### 프론트엔드 : NginX를 이용한 정적 배포
+- 이미 백엔드 서버 라우팅을 위해 사용 중인 nginx를 정적 배포에 그대로 이용 하기 때문에 ELB등의 추가적인 리소스 비용 발생이 없음.
+1. 사전 준비 단계
 
-0. 초기 환경 설정
+    단계 | 할 일 | 명령어 / 포인트
+    -- | -- | --
+    1 | 배포 공지 | Notion / Discord에 **배포 시간·영향 범위** 공지
+    2 | SSH 키 확인 | ```chmod 400 ~/.ssh/my-key.pem```
+    3 | 서버 접속 | ```ssh -i ~/.ssh/my-key.pem ubuntu@<EC2_IP>```
+    4 | OS 업데이트 | ```sudo apt update && sudo apt -y upgrade```
+    5 | Node.js 설치 | (권장: nvm)`curl -fsSL <br/> https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh
+    6 | Node 버전 고정 | ```nvm install 18nvm alias default 18```
+    7 | npm 확인 | ```node -v``` / ```npm -v```
+    8 | Nginx 설치 | ```sudo apt install -y nginx```
+    9 | Nginx 자동 시작 | ```sudo systemctl enable --now nginx```
+    10 | 배포 디렉터리 준비 | ```sudo mkdir -p /var/www/my-app/releasessudo``` <br/> ```chown -R ubuntu:ubuntu /var/www/my-app```
+    11 | 기본 서빙 확인 | ```curl -I http://localhost``` → 200
 
-단계 | 할 일 | 명령어 / 포인트
--- | -- | --
-1 | 서버 접속 | ssh -i ~/.ssh/my-key.pem ubuntu@<EC2_IP>
-2 | OS 업데이트 | sudo apt update && sudo apt -y upgrade
-3 | Node.js 설치 | (권장: nvm)`curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh
-4 | Node 버전 고정 | nvm install 18nvm alias default 18
-5 | npm 확인 | node -v / npm -v
-6 | Nginx 설치 | sudo apt install -y nginx
-7 | Nginx 자동 시작 | sudo systemctl enable --now nginx
-8 | 배포 디렉터리 준비 | sudo mkdir -p /var/www/my-app/releasessudo chown -R ubuntu:ubuntu /var/www/my-app
-9 | 기본 서빙 확인 | curl -I http://localhost → 200
+    ```
+    server {
+        listen 80;
+        server_name example.com;
+		
+        root /var/www/my-app;
+        index index.html;
+		
+        location / {
+        try_files$uri$uri/ /index.html;
+        }
+    }
+    ```
+    Nginx.conf 프론트엔드 정적 배포 설정 예시
 
-1. 배포 사전 준비
+2. 배포 단계
 
-단계 | 할 일 | 명령어 / 포인트
--- | -- | --
-1 | 배포 공지 | Notion / Discord에 배포 시간·영향 범위 공지
-2 | SSH 키 확인 | chmod 400 ~/.ssh/my-key.pem
-3 | 서버 접속 테스트 | ssh -i ~/.ssh/my-key.pem ubuntu@<EC2_IP>
-4 | 서버 상태 확인 | systemctl status nginx / sudo ss -lntp
+    단계 | 할 일 | 명령어 / 포인트
+    -- | -- | --
+    12 | 로컬 환경 확인 | ```node -v``` / ```npm -v```
+    13 | 의존성 설치 | ```npm ci```
+    14 | 코드 최신화 | ```git fetch --all``` → ```git checkout <branch>``` → ```git pull --ff-only```
+    15 | 빌드 | ```npm run build``` → ```dist/``` 생성 확인
+    16 | 릴리즈 디렉터리 생성 | (서버)```ssh ... "mkdir -p /var/www/my-app/releases/<TS>"```
+    17 | 빌드 파일 업로드 | ```rsync -avz dist/ ubuntu@<EC2_IP>:/var/www/my-app/releases/<TS>/```
+    18 | 배포 반영 | (서버)```ln -sfn /var/www/my-app/releases/<TS> /var/www/my-app/currentsudo systemctl reload nginx```
 
-2. 배포
+3. 배포 후 검증 단계
 
-단계 | 할 일 | 명령어 / 포인트
--- | -- | --
-6 | 로컬 환경 확인 | node -v / npm -v
-7 | 의존성 설치 | npm ci
-8 | 코드 최신화 | git fetch --all → git checkout <branch> → git pull --ff-only
-9 | 빌드 | npm run build → dist/ 생성 확인
-10 | 릴리즈 디렉터리 생성 | (서버)ssh ... "mkdir -p /var/www/my-app/releases/<TS>"
-11 | 빌드 파일 업로드 | rsync -avz dist/ ubuntu@<EC2_IP>:/var/www/my-app/releases/<TS>/
-12 | 배포 반영 | (서버)ln -sfn /var/www/my-app/releases/<TS> /var/www/my-app/currentsudo systemctl reload nginx
-
-3. 배포 후 검증
-
-단계 | 할 일 | 명령어 / 포인트
--- | -- | --
-13 | 로그 확인 | tail -n 100 /var/log/nginx/error.log
-14 | 헬스 체크 | curl -I https://<DOMAIN>/
-15 | SPA 라우팅 확인 | curl -I https://<DOMAIN>/any-route → 200 기대
-16 | 브라우저 확인 | 첫 로딩 / 새로고침 / 콘솔 에러
-17 | 배포 완료 공지 | Notion / Discord에 완료·이슈 여부 공유
+    단계 | 할 일 | 명령어 / 포인트
+    -- | -- | --
+    19 | 로그 확인 | ```tail -n 100 /var/log/nginx/error.log```
+    20 | 헬스 체크 | ```curl -I https://<DOMAIN>/```
+    21 | SPA 라우팅 확인 | ```curl -I https://<DOMAIN>/any-route``` → **200 기대**
+    22 | 브라우저 확인 | 첫 로딩 / 새로고침 / 콘솔 에러
+    23 | 배포 완료 공지 | Notion / Discord에 **완료·이슈 여부** 공유
 
 ### AI서버(FastAPI) : uvicorn + python을 통한 배포
+__FastAPI는 서버 내부에서 소스코드를 git pull 하는 방식으로 결정 (MVP)__
 
-0. 초기 환경 설정
+- 파이썬 소스 + requirements(의존성)로 실행 → 파이썬은 “빌드 결과물”이 딱 정해져있지 않고 꼭 1개로 고정되는 개념도 아니고
+- 결국 서버에서 venv 만들고 pip install 해야 하는 것은 똑같으므로, “로컬 산출물을 올리는” 이점이 제한적
+- 로컬에서 Docker 이미지를  빌드하는 것 또한 MVP 단계에서 고려할 점이 훨씬 많아지고 실수 지점이 늘어남
+- 이후에 CI/CD 및 배포 자동화 도입 후 Docker 이미지로 빌드 후 배포하는 방식으로 변경 예정
 
-단계 | 작업 내용 | 명령어 / 방법
--- | -- | --
-1 | 서버 접속 | ssh ubuntu@<SERVER>
-2 | 패키지 설치 | sudo apt update && sudo apt install -y python3 python3-venv python3-pip nginx
-3 | 배포 디렉터리 생성 | sudo mkdir -p /opt/myapi/{repo,logs}
-4 | 권한 설정 | sudo chown -R $USER:$USER /opt/myapi
-5 | 코드 가져오기(최초 clone) | git clone <REPO_URL> /opt/myapi/repo
-6 | 가상환경 생성 | python3 -m venv /opt/myapi/venv
-7 | 의존성 설치(최초) | source /opt/myapi/venv/bin/activate && pip install -U pip wheel && pip install -r /opt/myapi/repo/requirements.txt
-8 | 환경변수 파일 생성 | nano /opt/myapi/.env (예: DATABASE_URL=..., SECRET_KEY=...)
-9 | 자동 실행, 복구를 위한 systemd 서비스 등록 | sudo nano /etc/systemd/system/myapi.service (아래 예시)
-10 | 서비스 활성화/시작 | sudo systemctl daemon-reload && sudo systemctl enable --now myapi
-11 | Nginx 리버스 프록시 설정 | sudo nano /etc/nginx/sites-available/myapi → sudo ln -s /etc/nginx/sites-available/myapi /etc/nginx/sites-enabled/myapi
-12 | Nginx 설정 테스트/리로드 | sudo nginx -t && sudo systemctl reload nginx
-13 | 헬스 체크 확인 | curl -f http://127.0.0.1:8000/health / curl -f http://<DOMAIN>/health
+1. 최초 배포 및 환경 설정
 
+    단계 | 작업 내용 | 명령어 / 방법
+    -- | -- | --
+    1 | 서버 접속 | ```ssh ubuntu@<SERVER>```
+    2 | 패키지 설치 | ```sudo apt update && sudo apt install -y python3 python3-venv python3-pip nginx```
+    3 | 배포 디렉터리 생성 | ```sudo mkdir -p /opt/myapi/{repo,logs}```
+    4 | 권한 설정 | ```sudo chown -R $USER:$USER /opt/myapi```
+    5 | 코드 가져오기(최초 clone) | ```git clone <REPO_URL> /opt/myapi/repo```
+    6 | 가상환경 생성 | ```python3 -m venv /opt/myapi/venv```
+    7 | 의존성 설치(최초) | ```source /opt/myapi/venv/bin/activate && pip install -U pip wheel && pip install -r /opt/myapi/repo/requirements.txt```
+    8 | 환경변수 파일 생성 | ```nano /opt/myapi/.env``` (예: ```DATABASE_URL=..., SECRET_KEY=...```)
+    9 | 자동 실행, 복구를 위한 systemd 서비스 등록 | s```udo nano /etc/systemd/system/myapi.service``` (아래 예시)
+    10 | 서비스 활성화/시작 | ```sudo systemctl daemon-reload && sudo systemctl enable --now myapi```
+    11 | Nginx 리버스 프록시 설정 | ```sudo nano /etc/nginx/sites-available/myapi``` → ```sudo ln -s /etc/nginx/sites-available/myapi /etc/nginx/sites-enabled/myapi```
+    12 | Nginx 설정 테스트/리로드 | ```sudo nginx -t && sudo systemctl reload nginx```
 
-systemd 예시 (`/etc/systemd/system/myapi.service`)
-
+systemd 예시 (```/etc/systemd/system/myapi.service```)
 ```
 [Unit]
 Description=My FastAPI Service
