@@ -549,11 +549,11 @@ Ubuntu 22.04 강력권장 / macOS 가능
     -- | -- | --
     12 | 로컬 환경 확인 | ```node -v``` / ```npm -v```
     13 | 의존성 설치 | ```npm ci```
-    14 | 코드 최신화 | ```git fetch --all``` → ```git checkout <branch>``` → ```git pull --ff-only```
+    14 | 코드 최신화 | ```git fetch --all``` → ```git checkout <branch>``` <br/> → ```git pull --ff-only```
     15 | 빌드 | ```npm run build``` → ```dist/``` 생성 확인
-    16 | 릴리즈 디렉터리 생성 | (서버)```ssh ... "mkdir -p /var/www/my-app/releases/<TS>"```
-    17 | 빌드 파일 업로드 | ```rsync -avz dist/ ubuntu@<EC2_IP>:/var/www/my-app/releases/<TS>/```
-    18 | 배포 반영 | (서버)```ln -sfn /var/www/my-app/releases/<TS> /var/www/my-app/currentsudo systemctl reload nginx```
+    16 | 릴리즈 디렉터리 생성 | (서버)```ssh ... "mkdir -p /var/www/my-``` <br/> ```app/releases/<TS>"```
+    17 | 빌드 파일 업로드 | ```rsync -avz dist/ ``` <br/> → ```ubuntu@<EC2_IP>:/var/www/my-``` <br/> ```app/releases/<TS>/```
+    18 | 배포 반영 | (서버)```ln -sfn /var/www/my-``` <br/> → ```app/releases/<TS> /var/www/my-``` <br/> ```app/currentsudo systemctl reload nginx```
 
 3. 배포 후 검증 단계
 
