@@ -331,7 +331,7 @@ MySQL을 단일 인스턴스 서버내부에 설치하지 않고 MVP 단계부�
 
 <img width="1024" height="512" alt="image" src="https://github.com/user-attachments/assets/74f8a202-343f-46eb-b176-ec94e01a304a" />
 
-![출처](https://blog.nginx.org/blog/nginx-and-haproxy-testing-user-experience-in-the-cloud)
+[https://blog.nginx.org/blog/nginx-and-haproxy-testing-user-experience-in-the-cloud](https://blog.nginx.org/blog/nginx-and-haproxy-testing-user-experience-in-the-cloud) 
 
 - 다른 웹서버들과 비교
     - Caddy
