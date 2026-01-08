@@ -400,8 +400,9 @@ MySQL을 단일 인스턴스 서버내부에 설치하지 않고 MVP 단계부�
 배포 환경 | Linux (Ubuntu 22.04)
 서버 수 | 단일 서버
 대상 클라우드 환경 | AWS EC2 인스턴스
-배포 시점 | - MVP 초기 배포- 주요 기능 수정 시- 버그 픽스 시
-예상 다운타임 | [BE] 약 1 ~ 2분[FE] [AI]
+배포 시점 | - MVP 기간 배포 <br/> - 첫 배포 및 주요 기능 수정 배포 시 <br/> - 버그 픽스 시 <br/> - 배포자동화 구축 이전 시점까지 유지
+예상 다운타임 | [BE] 약 1분 30초 ~ 2분 <br/> [FE] 약 30초 ~ 1분 <br/> [AI] 약 40초 ~ 1분 30초
+
 
 ## 5.2. 배포 담당 역할
 *수동 배포는 기본적으로 클라우드 팀원이 담당하는 것을 원칙으로 한다.
@@ -414,30 +415,35 @@ MySQL을 단일 인스턴스 서버내부에 설치하지 않고 MVP 단계부�
 
 ## 5.3. 사용 도구
 
-클라우드 | AWS
+_ | _
 -- | --
+클라우드 | AWS
 원격 접속 | SSH
 소스 관리 | Git
 배포 실행 | Shell script
 
 [백엔드]
 
-빌드 도구 | Gradle
+_ | _
 -- | --
+빌드 도구 | Gradle
 실행 환경 | Java 17 (Ubuntu 22.04와 호환성)
 프로세스 관리 | nohup
 빌드 환경 | Ubuntu 22.04 강력권장 / macOS 가능
 
 [프론트엔드]
 
-빌드 도구 | npm
+_ | _
 -- | --
+빌드 도구 | npm
 실행 환경 | node 21
 프로세스 관리 | nohup
 빌드 환경 | Ubuntu 22.04 강력권장 / macOS 가능
 
 [AI]
 
+_ | _
+-- | --
 실행 환경 | python, fastapi
 프로세스 관리 | nohup
 빌드 환경 | Ubuntu 22.04 강력권장 / macOS 가능
@@ -462,6 +468,7 @@ MySQL을 단일 인스턴스 서버내부에 설치하지 않고 MVP 단계부�
     7 | 현재 실행 중 프로세스 확인 | ```ps -ef```
       | 서버 exit | ```exit```
 
+    Nginx.conf 백엔드 정적 배포 설정 예시
     ```
     server {
         listen 80;
@@ -486,7 +493,6 @@ MySQL을 단일 인스턴스 서버내부에 설치하지 않고 MVP 단계부�
         }
     }
     ```
-    Nginx.conf 백엔드 정적 배포 설정 예시
 
 2. 애플리케이션 배포 단계
 
@@ -527,6 +533,7 @@ MySQL을 단일 인스턴스 서버내부에 설치하지 않고 MVP 단계부�
     10 | 배포 디렉터리 준비 | ```sudo mkdir -p /var/www/my-app/releasessudo``` <br/> ```chown -R ubuntu:ubuntu /var/www/my-app```
     11 | 기본 서빙 확인 | ```curl -I http://localhost``` → 200
 
+    Nginx.conf 프론트엔드 정적 배포 설정 예시
     ```
     server {
         listen 80;
@@ -540,7 +547,6 @@ MySQL을 단일 인스턴스 서버내부에 설치하지 않고 MVP 단계부�
         }
     }
     ```
-    Nginx.conf 프론트엔드 정적 배포 설정 예시
 
 2. 배포 단계
 
@@ -652,7 +658,7 @@ proxy_set_header X-Forwarded-Proto$scheme;
 
 ### [ BE ]
 
-```
+```shell
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -759,7 +765,7 @@ echo "✅ Done."
 
 ### [ FE ]
 
-```
+```shell
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -844,7 +850,7 @@ echo "✅ Deploy done. release=$TS"
 ```
 
 ### [ AI ] - 최초 배포
-```
+```shell
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -893,7 +899,7 @@ EOF
 ```
 
 ### [ AI ] - 재배포
-```
+```shell
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -924,7 +930,9 @@ EOF
 ```
 
 <br/>
+
 # 6. 다운타임 관리
+
 ## 다운타임 발생 구간 시점 및 정의
 
 - 기존 운영 서버의 프로세스 종료 시점부터, 신규 버전의 애플리케이션이 완전히 구동되어 정상적인 트래픽 처리가 가능한 시점까지의 시간
@@ -1022,6 +1030,8 @@ AI 재배포 | 약 40초 ~ 1분 30초 | 약 30초 ~ 1분
     - 단일 인스턴스 기반 Big Bang 배포 구조상 완전한 무중단은 불가능함.
     - 재배포 내용이 애플리케이션간 의존성이 없는 경우에는 개별적으로 배포가 가능하므로, 다운타임 최소화를 위해 재배포가 필요한 애플리케이션만 중단 후 배포한다.
 4. v2 이상에서 **무중단 배포 인프라 도입을 전제로 개선 예정**
+
+<br/>
 
 # 7.  v1 빅뱅 배포방식 - 긴급 롤백 방법
 
