@@ -439,9 +439,8 @@ MySQL을 단일 인스턴스 서버내부에 설치하지 않고 MVP 단계부�
 [AI]
 
 실행 환경 | python, fastapi
--- | --
-nohup
-Ubuntu 22.04 강력권장 / macOS 가능
+프로세스 관리 | nohup
+빌드 환경 | Ubuntu 22.04 강력권장 / macOS 가능
 
 
 ## 5.4. 배포 절차
