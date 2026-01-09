@@ -89,6 +89,50 @@ GitLab CI는 GitLab을 쓰는 조직에서 강점이 명확하다. 파이프라�
 
 # **4. CI 과정별 도구 설계:**
 
+### 공통 정적파일 분석기(SAST) : CodeQL
+
+: SAST는 소스 코드 패턴을 분석해서 SQLi, XSS, 경로조작 등 취약한 코드 패턴을 찾는다.
+
+: 코드 자체의 취약점을 검사하는 프로세스는 **Spring Boot(자바/코틀린)**, **FastAPI(파이썬)**, **FE(JS/TS)** 모두에게 필요하고 가치가 큰 과정이다.
+
+1. CodeQL 선택 이유
+    - 단일 도구로 3개 모두 커버하기 위해 GitHub CodeQL을 선택했다 (Java, JS/TS, Python 모두 지원)
+    - CodeQL 결과가 GitHub의 code scanning alerts로 올라가 PR/리포지토리 보안 탭에서 관리되므로, GitHub 안에서 보안 이슈를 수집/추적 하기 쉽다.
+2. SAST 분석기 비교
+    - **Semgrep**
+        
+        “빠르고 가벼운 정적 분석”을 강조하며 IDE/프리커밋/CI 등 다양한 방식으로 운용 가능하지만, 다만 Semgrep은 제품/에디션(Community vs Code/Pro)에 따라 프레임워크·규칙 커버리지 차이가 존재
+        
+    - SonarQube
+        
+        SonarQube는 보통 별도 서버/플랫폼 운영(또는 SaaS)을 동반하는 경우가 많아, “초기 단계에서 운영 부담 최소화” 목표와는 트레이드오프가 생길 수 있습니다(구성 자체가 더 무거워질 가능성)
+        
+
+### 공통 정적파일 분석기(시크릿 유출 탐지) : Trivy secret scanner
+
+: 코드/리포지토리에 API 키, 토큰, 비밀번호 같은 민감정보가 포함됐는지 탐지한다.
+
+: 퍼블릭 리포지토리인 우리 프로젝트의 특성상, 코드에 유출되어서는 안되는 민감정보가 포함되었는지 아닌지를 확인하는 과정은 BE/FE/AI와 상관없이 리포지토리 내 커밋시마다 검사가 필요하다.
+
+1. Trivy secret scanner
+    - Java / JS / Python 여부와 무관하게 코드, 설정 파일, env, yml, json 등 파일 기반 탐지가 가능하다
+    - 모든 스택이 섞여있는 모노리포 단일 인스턴스 배포 구조에서 추가 설정 없이 동일하게 적용가능하다
+    - Docker, 서버, 별도 계정 연동 등이 전혀 필요하지 않기 때문에 GitHub Actions에 즉시 적용 가능하다
+2. 시크릿 유출 탐지기 비교
+    - Gitleaks
+        
+        시크릿 탐지를 위해 룰 커스타이미징이 필요하다. 현 시점에서는 운영 단순화에 초점을 맞춘다.
+        
+    - GitHub Secret Scanning
+        
+        CI 단계에서 동작하지 않고 GitHub 서버에서 실행되므로 PR 차단이 제한적이다. “이미 유출된 토큰 탐지”에는 강할 수 있지만, 이미 커밋되고 유출된 이후에만 탐지하므로 보안 목적으로 사용하지 않는다
+        
+
+### 정적파일 분석기(SCA)
+
+: SCA는 라이브러리 취약점을 분석하는 도구이다. 라이브러리는 언어마다 다르므로, 공통된 분석기가 아닌 각 언어마다 강점이 있는 특화된 분석기를 사용하기로 한다.
+
+
 ## [ AI ]
 
 ### 1. 패키지 매니저 선택 : uv
@@ -205,19 +249,6 @@ BE 파이프라인은 AI 파이프라인과 달리, 코드 품질 검증 툴을 
 
 또한 Spring Boot 특성상 Spring 컨텍스트 통합 + JUnit 5를 올인원으로 제공해, 설정 부담이 훨씬 적다. 별도로 테스트 프레임워크를 선정할 필요 없이 내장된 테스트 기능을 사용하면 된다.
 
-### 1. 코드 품질 도구 선택 - Formatter :
-
-작성중
-
-### 2. 테스트 커버리지 도구 사용 여부 선택
-
-Jacoco 커버리지 확인 툴을 쓸지 말지…
-
-저희 팀은 아직 CI에서 이게 왜 필요한지 모르겠습니다
-
-## [ FE ]
-
-작성중
 
 <br/>
 
@@ -279,6 +310,32 @@ GitFlow 방식은 채택하되, `release/` 브랜치까지는 과하니 간소�
     - 전체 job이 20분을 초과하면 강제 종료합니다.
     - 목적: 무한 대기/교착 상태 방지 및 CI 자원 관리
 
+## 5.4. 아티팩트 (테스트결과) 보존 기간 정책
+
+### GitHub default 저장 기간 / 제한 용량
+
+- GitHub Actions에서 업로드된 아티팩트는 기본적으로 **90일 동안 저장**됩니다.
+    
+    → 이후 자동으로 삭제됩니다.
+    
+- 이 기간은 `retention-days:`로 커스터마이즈할 수 있지만,
+    - **Public 리포지토리**: 최대 **90일 (our project)**
+    - Private 리포지토리 : 최대 400일
+- GitHub Actions 아티팩트 저장은 저장 *용량*에도 제한이 있으며,
+- Free 계정(Free Tier) 기준으로 **약 500 MB** 정도의 아티팩트 저장 공간이 무료로 제공된다.
+
+### 보존 기간 설정
+
+- 초기 팀 기준 보수적으로 dev + main 브랜치에 유효한 PR + push 를 총 10회 한다고 가정
+- 1회 실행 당 FE / BE 기준 test 산출물 (test-result.xml + coverage.xml) 은 약 10~20MB 까지 가능
+- 평균적으로 15MB/run 의 용량을 필요로 한다고 하면, 하루에 150MB를 사용하게 된다.
+- 500MB 를 전부 채우지 않고, 추후에 빌드 결과물이나 다른 파일을 올릴 공간을 40% 정도로 할당하면
+- 약 300MB 정도를 테스트 결과 아티팩트에게 할당 가능
+    
+    ⇒ 아티팩트 보존기간 : 2일로 설정
+
+<br/>
+
 ## [ AI CI Pipeline ]
 
 이 CI 파이프라인은 FastAPI(파이썬) 프로젝트에 대해 다음을 자동 수행합니다.
@@ -295,6 +352,19 @@ GitFlow 방식은 채택하되, `release/` 브랜치까지는 과하니 간소�
 
 - `actions/checkout@v4`
 - 목적: 러너에 현재 리포지토리 코드를 내려받아 이후 모든 분석/테스트의 입력으로 사용
+
+### Step 1.1) Trivy Secret Scan
+
+- `aquasecurity/trivy-action@0.28.0`
+- 목적
+    - 소스 코드, 설정 파일, env, yaml, json 등에서 **API Key, Token, Password 등 시크릿 하드코딩 여부를 정적 분석으로 탐지**
+    - 시크릿 유출은 가능한 빨리 잡기 위해 빌드/테스트 전에 바로 차단하고 Checkout 직후에 실행해서 유출정보가 있을 시에는 CI 전체 과정을 돌리지 않는다.
+
+### Step 1.2) CodeQL Init (SAST 준비)
+
+- `github/codeql-action/init@v3`
+- 목적
+    - Checkout 이후, 작업 시작 전에 CodeQL은 init 후에 코드를 분석할 준비를 하고, 마지막에 analyze를 결과를 올리기 위해
 
 ### Step 2) Setup Python
 
@@ -379,6 +449,13 @@ GitFlow 방식은 채택하되, `release/` 브랜치까지는 과하니 간소�
     - 커버리지 도구 연계(선택)를 가능하게 하며
     - CI 로그에만 의존하지 않도록 결과물을 구조화
 
+### Step 9.1) CodeQL Analyze (SAST 실행/업로드)
+
+- `github/codeql-action/analyze@v3`
+- 목적
+    - `init` 단계에서 준비한 코드 정보를 바탕으로 **실제 SAST 분석을 수행**
+    - 데이터 흐름 기반으로 보안 취약점을 탐지
+
 ### Step 10) Upload test artifacts
 
 - `actions/upload-artifact@v4`
@@ -415,6 +492,19 @@ GitFlow 방식은 채택하되, `release/` 브랜치까지는 과하니 간소�
 - `actions/checkout@v4`
 - 목적:
     - 러너 VM에 현재 리포지토리 코드를 내려받아 이후 모든 단계(빌드/테스트)의 입력으로 사용
+
+### Step 1.1) Trivy Secret Scan
+
+- `aquasecurity/trivy-action@0.28.0`
+- 목적
+    - 소스 코드, 설정 파일, env, yaml, json 등에서 **API Key, Token, Password 등 시크릿 하드코딩 여부를 정적 분석으로 탐지**
+    - 시크릿 유출은 가능한 빨리 잡기 위해 빌드/테스트 전에 바로 차단하고 Checkout 직후에 실행해서 유출정보가 있을 시에는 CI 전체 과정을 돌리지 않는다.
+
+### Step 1.2) CodeQL Init (SAST 준비)
+
+- `github/codeql-action/init@v3`
+- 목적
+    - Checkout 이후, 작업 시작 전에 CodeQL은 init 후에 코드를 분석할 준비를 하고, 마지막에 analyze를 결과를 올리기 위해
 
 ### Step 2) Setup Java (JDK)
 
@@ -477,6 +567,13 @@ FastAPI의 ruff/black/mypy에 대응되는 영역
     - 실패 시 원인 파악을 빠르게 함(JUnit XML/HTML)
     - CI 로그에만 의존하지 않고 결과를 구조화
 
+### Step 7.1) CodeQL Analyze (SAST 실행/업로드)
+
+- `github/codeql-action/analyze@v3`
+- 목적
+    - `init` 단계에서 준비한 코드 정보를 바탕으로 **실제 SAST 분석을 수행**
+    - 데이터 흐름 기반으로 보안 취약점을 탐지
+
 ### Step 9) Upload test artifacts
 
 - `actions/upload-artifact@v4`
@@ -493,6 +590,97 @@ FastAPI의 ruff/black/mypy에 대응되는 영역
 - `retention-days`
     - 아티팩트 보존 기간 설정(저장 비용/정책에 맞게 관리)
 
+## [ FE CI Pipeline ]
+
+### Step 1) Checkout
+
+- `actions/checkout@v4`
+- 목적:
+    - 러너에 리포지토리 코드를 내려받아 이후 모든 작업의 입력으로 사용
+
+### Step 1.1) Trivy Secret Scan
+
+- `aquasecurity/trivy-action@0.28.0`
+- 목적
+    - 소스 코드, 설정 파일, env, yaml, json 등에서 **API Key, Token, Password 등 시크릿 하드코딩 여부를 정적 분석으로 탐지**
+    - 시크릿 유출은 가능한 빨리 잡기 위해 빌드/테스트 전에 바로 차단하고 Checkout 직후에 실행해서 유출정보가 있을 시에는 CI 전체 과정을 돌리지 않는다.
+
+### Step 1.2) CodeQL Init (SAST 준비)
+
+- `github/codeql-action/init@v3`
+- 목적
+    - Checkout 이후, 작업 시작 전에 CodeQL은 init 후에 코드를 분석할 준비를 하고, 마지막에 analyze를 결과를 올리기 위해
+
+### Step 2) Setup Node
+
+- `actions/setup-node@v4`
+- 목적:
+    - 재현 가능한 Node 실행 환경 확보
+    - “로컬에서는 되는데 CI에서는 안 됨” 문제를 Node 버전 차이에서 미리 차단
+
+### Step 3) Cache (npm)
+
+- 캐시 대상 :
+    - npm 다운로드 캐시: `~/.npm`
+- 목적:
+    - `npm ci` 재설치 시간을 줄여 CI 속도 개선
+- 캐시 키:
+    - OS + Node 버전 + `package-lock.json` 해시 기반
+    - 락파일이 바뀌면 캐시 자동 무효화 → 불일치 위험 감소
+
+### Step 4) Install dependencies
+
+- `npm ci`
+- 목적:
+    - **CI에서 가장 중요한 재현성 확보 단계 (프로젝트 의존성 설치)**
+    - `npm ci`는 `package-lock.json`을 기준으로 정확히 설치하므로, 팀원/CI/서버 간 결과가 일관적임
+
+### Step 5) Build + 산출물 생성
+
+- 예: `npm run build`
+- 목적:
+    - **배포 가능한 정적 산출물을 생성 가능한지 검증**
+    - 빌드 실패(의존성/환경변수/번들링 오류)를 PR 단계에서 차단
+- 빌드 산출물 디렉터리 : `dist/` (Vite)
+
+### Step 6) Formatting check
+
+- 예: `npm run format:check` (prettier --check)
+- 목적:
+    - 포맷이 Prettier 기준에 맞는지 검증
+    - 포맷 미적용 상태로 push되면 CI에서 실패시켜 코드 스타일 일관성 유지
+    - 수정하지 않고 차이만 검출하는 모드
+
+### Step 7) Tests + 산출물 생성
+
+- 예: `npm test` 또는 `npm run test -- --ci`
+- 목적:
+    - UI/로직이 의도대로 동작하는지 검증
+    - 실패 시 원인 파악을 빠르게 하기 위해 결과물을 구조화
+- 테스트 산출물:
+    - JUnit XML(테스트 결과)
+    - coverage(커버리지 리포트)
+
+### Step 7.1) CodeQL Analyze (SAST 실행/업로드)
+
+- `github/codeql-action/analyze@v3`
+- 목적
+    - `init` 단계에서 준비한 코드 정보를 바탕으로 **실제 SAST 분석을 수행**
+    - 데이터 흐름 기반으로 보안 취약점을 탐지
+
+### Step 8) Upload build/test artifacts
+
+- `actions/upload-artifact@v4`
+- `if: always()`
+- 업로드 대상:
+    - 테스트 산출물: `test-results/`, `coverage/`
+- 목적:
+    - CI 성공/실패와 무관하게 산출물을 보존
+    - 특히 실패 시에도 테스트/커버리지/빌드로그 형태의 단서를 확보해 디버깅에 활용
+    - GitHub Actions의 해당 workflow run의 Artifacts 섹션에서 다운로드 가능
+- `retention-days`
+    - 보존 기간을 설정하여 저장 비용/정책에 맞게 관리
+
 ## [ CI 파이프라인 결과 후속 조치 ]
 
 - 기본적으로 GitHub에 CI 파이프라인의 결과를 프로젝트 참여자에게 자동 메일 발신하는 기능이 있다.
@@ -503,118 +691,326 @@ FastAPI의 ruff/black/mypy에 대응되는 영역
 
 <br/>
 
-# 6. workflow 코드
+# 6. workflow `.yml` 코드
 
 ## [ AI ]
 
-```jsx
-name: CI (FastAPI, uv)
+```bash
+name: AI CI
 
 on:
   pull_request:
-	  branches: ["main"]
   push:
-    branches: ["dev"]
-  workflow_dispatch: {}
+    branches: [ main ]
 
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+permissions:
+  contents: read
+  security-events: write
 
 jobs:
-  ci:
+  ai-ci:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.11"]
 
     steps:
+      # Step 1) Checkout
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Step 1.1) Trivy Secret Scan (Fail-fast)
+      - name: Trivy Secret Scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          scanners: "secret"
+          format: "table"
+          exit-code: "1"
+          ignore-unfixed: "true"
+  
+      # Step 1.2) CodeQL Init (SAST 준비)
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: python
+          
+      # Step 2) Setup Python
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.12"
 
+      # Step 3) Install uv
       - name: Install uv
-        shell: bash
-        run: |
-          python -m pip install -U pip
-          pip install -U uv
-          uv --version
+        run: pip install -U uv
 
-      # ---- Cache (uv + venv) ----
+      # Step 4) Cache uv + venv
       - name: Cache uv + venv
         uses: actions/cache@v4
         with:
           path: |
             ~/.cache/uv
             .venv
-          key: uv-${{ runner.os }}-${{ matrix.python-version }}-${{ hashFiles('**/uv.lock', '**/pyproject.toml', '**/requirements.txt') }}
-          restore-keys: |
-            uv-${{ runner.os }}-${{ matrix.python-version }}-
+          key: ${{ runner.os }}-py${{ steps.setup-python.outputs.python-version }}-uv-${{ hashFiles('**/uv.lock', '**/pyproject.toml', '**/requirements.txt') }}
 
-      - name: Sync dependencies (uv)
+      # Step 5) Sync dependencies (uv)
+      - name: Sync dependencies
         shell: bash
         run: |
           set -euo pipefail
-          # Prefer pyproject.toml. If you use dependency groups:
-          # uv sync --group dev
-          if [[ -f "pyproject.toml" ]]; then
-            # If you maintain a lockfile: uv.lock (recommended), uv will use it.
-            # Otherwise it will resolve.
+          if [ -f "pyproject.toml" ]; then
             uv sync --group dev
-          elif [[ -f "requirements.txt" ]]; then
-            # Fallback: requirements-based installs
+          elif [ -f "requirements.txt" ]; then
             uv venv
             uv pip install -r requirements.txt
-            # Quality tools must be available; install if your requirements.txt doesn't include them.
-            uv pip install ruff black mypy pytest pytest-cov
           else
-            echo "No pyproject.toml or requirements.txt found."
+            echo "No pyproject.toml or requirements.txt found. Failing."
             exit 1
           fi
 
+      # Step 6) Lint (ruff)
       - name: Lint (ruff)
         run: uv run ruff check .
 
+      # Step 7) Formatting check (black)
       - name: Formatting check (black)
         run: uv run black --check .
 
+      # Step 8) Typecheck (mypy)
       - name: Typecheck (mypy)
         run: uv run mypy .
 
-      # ---- Tests (produce artifacts) ----
-      - name: Tests (pytest) + JUnit + Coverage
-        shell: bash
+      # Step 9) Tests (pytest) + 산출물 생성
+      - name: Tests (pytest)
         run: |
-          set -euo pipefail
           mkdir -p test-results coverage
-          # If you don't want coverage, remove the --cov* options below.
-          uv run pytest -q \
+          uv run pytest \
             --junitxml=test-results/junit.xml \
-            --cov=. \
-            --cov-report=xml:coverage/coverage.xml \
-            --cov-report=html:coverage/htmlcov
+            --cov=. --cov-report=xml:coverage/coverage.xml --cov-report=html:coverage/htmlcov
 
-      - name: Upload test artifacts
-        if: always()
-        uses: actions/upload-artifact@v4
+      # Step 9.5) CodeQL Analyze (SAST 실행/업로드)
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
         with:
-          name: test-artifacts-${{ github.run_number }}-${{ matrix.python-version }}
+          category: "/language:python"
+
+      # Step 10) Upload test artifacts
+      - name: Upload test artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ai-test-artifacts
           path: |
             test-results/
             coverage/
-          retention-days: 14
-
+          retention-days: 2
 ```
 
 ## [ BE ]
 
-## [ FE ]
+```bash
+name: BE CI
+
+on:
+  pull_request:
+    paths:
+      - "**/*.java"
+      - "**/*.kt"
+      - "**/*.gradle"
+      - "**/*.gradle.kts"
+      - "gradle/**"
+      - "gradlew"
+      - "gradlew.bat"
+      - ".github/workflows/**"
+      - "**/*.yml"
+      - "**/*.yaml"
+  push:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  be-ci:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        java-version: [ "17" ] 
+
+    steps:
+      # Step 1) Checkout
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Step 1.1) Trivy Secret Scan (Fail-fast)
+      - name: Trivy Secret Scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          scanners: "secret"
+          format: "table"
+          exit-code: "1"
+
+      # Step 1.2) CodeQL Init (SAST 준비)
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: java
+
+      # Step 2) Setup Java (JDK)
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: ${{ matrix.java-version }}
+          cache: "gradle"
+
+      # Step 3) Gradle Wrapper 권한/환경 확인
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      # Step 4) Cache (Gradle)
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-java${{ matrix.java-version }}-gradle-${{ hashFiles('**/*.gradle*', '**/settings.gradle*', '**/gradle-wrapper.properties', '**/gradle.properties') }}
+
+      # Step 5) Build (Gradle)
+      - name: Build
+        run: ./gradlew --no-daemon clean build
+
+      # Step 6) Formatting check (Spotless)
+      - name: Spotless Check
+        run: ./gradlew --no-daemon spotlessCheck
+
+      # Step 7) Tests (JUnit) + 산출물 생성
+      - name: Tests
+        run: ./gradlew --no-daemon test
+
+      # Step 7.5) CodeQL Analyze (SAST 실행/업로드)
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:java"
+
+      # Step 8) Upload test artifacts
+      - name: Upload test artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: be-artifacts-java${{ matrix.java-version }}
+          path: |
+            build/test-results/test/
+            build/reports/tests/test/
+            build/reports/jacoco/test/
+            build/libs/*.jar
+          retention-days: 2
+
+```
+
+## [ FE ] 
+
+```bash
+name: FE CI
+
+on:
+  pull_request:
+    paths:
+      - "**/*"
+      - ".github/workflows/**"
+  push:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  fe-ci:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [ "20" ]
+
+    steps:
+      # Step 1) Checkout
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Step 1.1) Trivy Secret Scan
+      - name: Trivy Secret Scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          scanners: "secret"
+          format: "table"
+          exit-code: "1"
+
+      # Step 1.2) CodeQL Init (SAST 준비)
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+
+      # Step 2) Setup Node
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      # Step 3) Cache (npm)
+      - name: Cache npm
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node${{ matrix.node-version }}-npm-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node${{ matrix.node-version }}-npm-
+
+      # Step 4) Install dependencies
+      - name: Install dependencies
+        run: npm ci
+
+      # Step 5) Build + 산출물 생성
+      - name: Build
+        run: npm run build
+
+      # Step 6) Formatting check
+      - name: Formatting check
+        run: npm run format:check
+
+      # Step 7) Tests + 산출물 생성
+      - name: Tests
+        run: npm run test -- --ci
+
+      # Step 7.1) CodeQL Analyze (SAST 실행/업로드)
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:javascript-typescript"
+
+      # Step 8) Upload build/test artifacts
+      - name: Upload build/test artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fe-artifacts-node${{ matrix.node-version }}
+          path: |
+            test-results/
+            coverage/
+            dist/
+          retention-days: 2
+
+```
 
 # **7. (추후)** CI 도입 이후 변화 회고
 
