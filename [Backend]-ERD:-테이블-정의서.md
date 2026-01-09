@@ -8,10 +8,10 @@
 | **필드명** | **데이터 타입** | **제약 조건** | **설명** | **PK/FK** | 설계 근거 및 특이사항 |
 | --- | --- | --- | --- | --- | --- |
 | id | BIGINT | AUTO_INCREMENT | 사용자 레코드 고유 식별자 | PK |  |
-| position_id | BIGINT | NOT NULL | 사용자가 선택한 희망 포지션 참조 | FK | 희망 포지션은 필수 선택이므로 NOT NULL이 자연스러움 |
+| position_id | BIGINT | NOT NULL | 사용자가 선택한 희망 포지션 참조 | FK (Position) | 희망 포지션은 필수 선택 |
 | name | VARCHAR(10) | NOT NULL | 사용자 이름 |  | 서비스 정책: 한글/영문 2~10자,  공백만 입력 불가 |
 | phone | VARCHAR(20) | NULL | 전화 번호 |  | 국제번호 저장을 고려해 VARCHAR(20) |
-| profile_image_url | VARCHAR(1024) | NULL | 프로필 이미지 URL |  | 외부 스토리지(S3) 연동, 이미지 바이너리는 외부 저장소에 두고 URL만 저장하는 것이 비용/성능/확장성에 유리하다고 판단 |
+| profile_image_url | VARCHAR(1024) | NULL | 프로필 이미지 URL |  | 외부 스토리지(S3) 연동, 이미지 바이너리는 외부 저장소에 두고 URL만 저장하는 것이 비용/성능/확장성에 유리 |
 | status | VARCHAR(255) | NOT NULL | 사용자 상태(활성화, 차단, 비활성화(탈퇴)) |  | ENUM(active, blocked, inactive) |
 | created_at | TIMESTAMP | NOT NULL | 계정 생성 일자 |  | 생성 일자 |
 | updated_at | TIMESTAMP | NULL | 계정 정보 갱신 일자 |  | 갱신 일자 |
@@ -32,8 +32,7 @@
 | **필드명** | **데이터 타입** | **제약 조건** | **기능적 역할** | **PK/FK** | 설계 근거 및 특이사항 |
 | --- | --- | --- | --- | --- | --- |
 | id | BIGINT | NOT NULL | Auth 고유 식별자 | PK | AUTO_INCREMENT |
-| user_id | BIGINT | NOT NULL
-UNIQUE | 사용자 식별자 | FK (User) | User 1명당 Auth 1개(1:1)를 강제하기 위해 UNIQUE를 부여
+| user_id | BIGINT | NOT NULL, UNIQUE | 사용자 식별자 | FK (User) | User 1명당 Auth 1개(1:1)를 강제하기 위해 UNIQUE를 부여
 로그인 콜백 처리 시 user 단위로 Auth를 즉시 찾을 수 있어 조인 비용이 낮음 |
 | provider | VARCHAR(255) | NOT NULL | Oauth 제공자 |  | ENUM(github) |
 | provider_user_id | VARCHAR(255) | NOT NULL | Provider에서 제공하는 유저의 고유한 ID (Github에서 제공하는 고유한 숫자 ID) |  | username 변경 가능성 대비, 불변 식별자로 사용(중복 가입 방지 기준) |
@@ -56,14 +55,13 @@ UNIQUE | 사용자 식별자 | FK (User) | User 1명당 Auth 1개(1:1)를 강제
     - Refresh_tokens 테이블은 사용자 로그인 세션 유지를 위한 Refresh Token 관리를 담당한다.
     - Refresh token으로 새 Access token을 요청한 경우, 해당 Refresh Token은 만료시키고 새 Refresh Token을 발급하여 Refresh Token 탈취를 방지한다.
     - Refresh Token은 원문을 저장하지 않고 해시(token_hash)로 저장하며, 만료(로그아웃) 시점을 기록해 토큰 재발급 및 강제 로그아웃 처리를 지원한다.
-    - Users와는 1:N ****(유저 1명이 여러 기기/브라우저에서 로그인 가능)를 전제로 한다.
+    - Users와는 1:N 테이블(유저 1명이 여러 기기/브라우저에서 로그인 가능)이다.
 
 | **필드명** | **데이터 타입** | **제약 조건** | **기능적 역할** | **PK/FK** | 설계 근거 및 특이사항 |
 | --- | --- | --- | --- | --- | --- |
 | id | BIGINT | NOT NULL | Refresh Token 고유 식별자 | PK | AUTO_INCREMENT 사용 |
 | user_id | BIGINT | NOT NULL | 사용자 식별 | FK(User) | 한 사용자가 여러 토큰을 가질 수 있어 UNIQUE 미적용(1:N) |
-| token_hash | VARCHAR(255) | NOT NULL, 
-UNIQUE | Refresh Token 원문 해시값 |  | 원문이 아닌 해시로 저장 |
+| token_hash | VARCHAR(255) | NOT NULL, UNIQUE | Refresh Token 원문 해시값 |  | 원문이 아닌 해시로 저장 |
 | expires_at | TIMESTAMP | NOT NULL | 만료 일자 |  | refresh token 유효기간 종료 시각. 만료된 토큰은 재발급에 사용할 수 없으며 재로그인이 필요 |
 | revoked_at | TIMESTAMP | NULL | 무효화 일자 |  | 로그아웃 등으로 서버가 토큰을 강제로 무효화한 시각. 만료 전이라도 revoked_at이 존재하면 재발급을 거절 |
 | created_at | TIMESTAMP | NOT NULL | 발급 일자 |  | 발급 일자 |
@@ -133,15 +131,10 @@ UNIQUE | Refresh Token 원문 해시값 |  | 원문이 아닌 해시로 저장 |
 | id | BIGINT | AUTO_INCREMENT | 버전 식별자 | PK |  |
 | resume_id | BIGINT | NOT NULL | 상위 이력서 | FK (Resumes) | 이력서별 버전 묶음을 보장하기 위해 필요 |
 | version_no | INT | NOT NULL | 버전 번호 |  | 이력서 내 버전 순서 식별을 위해 필요 |
-| status | VARCHAR(255)
- | NULL | 이력서 상태(처리 대기 중, AI 생성 혹은 수정 중, 성공, 실패, 저장 전) |  | ENUM(queued, processing, succeeded, failed, draft)
-동일한 resume_id에 대해 status가 queued, processing인 데이터는 무조건 한 개만 등록 가능 |
+| status | VARCHAR(255) | NULL | 이력서 상태(처리 대기 중, AI 생성 혹은 수정 중, 성공, 실패, 저장 전) |  | ENUM(queued, processing, succeeded, failed, draft) |
 | content | JSON | NULL | 이력서 본문 |  | AI 수정/렌더링/필드 확장을 위해 JSON 선택이 유리 |
-| ai_task_id | VARCHAR(36) | NULL | AI 작업 식별자 |  | 불필요?
-AI api 보고 진행
-ai에게 들어간 작업 id가 따로 있으면 기입 필요 |
-| error_log | TEXT | NULL | AI 작업 실패 원인 |  | AI 작업 에러 발생 시 에러 로그 작성
-status = failed 일 때만 해당 필드 작성 |
+| ai_task_id | VARCHAR(36) | NULL | AI 작업 식별자 |  |  |
+| error_log | TEXT | NULL | AI 작업 실패 원인 |  | AI 작업 에러 발생 시 에러 로그 작성, status = failed 일 때만 해당 필드 작성 |
 | started_at | TIMESTAMP | NULL | AI 처리 시작 일자 |  | 운영 (처리 시간 측정) |
 | finished_at | TIMESTAMP | NULL | AI 처리 종료 일자 |  | 운영 (처리 시간 측정) |
 | committed_at | TIMESTAMP | NULL | 저장 일자(최종 저장) |  | 최종 저장 여부 판단 |
@@ -153,7 +146,6 @@ status = failed 일 때만 해당 필드 작성 |
 | **인덱스 종류** | **인덱스 거는 컬럼들** | **설계 근거** |
 | --- | --- | --- |
 | UNIQUE INDEX | `(resume_id, version_no)`  | 한 이력서의 중복 버전 번호 방지 |
-|  |  |  |
 
 # Interview
 
@@ -166,10 +158,9 @@ status = failed 일 때만 해당 필드 작성 |
 | id | BIGINT | NOT NULL | 면접 세션 식별자 | PK | AUTO_INCREMENT |
 | user_id | BIGINT | NOT NULL | 면접 소유자 | FK (User) |  |
 | position_id | BIGINT | NOT NULL | 모의 면접 진행 시 작성했던 희망 포지션 | FK (Position) |  |
-| company_id | BIGINT | NULL | 모의 면접 시작 시 작성했던 지원 기업 | FK (Companies) |  |
+| company_id | BIGINT | NULL | 모의 면접 시작 시 작성했던 지원 기업 | FK (Company) |  |
 | name | VARCHAR(30) | NOT NULL | 면접 기록명 |  | 서비스 정책: 중복된 면접 기록명 저장 불가능 |
-| interview_type | VARCHAR(255) | NOT NULL | 인터뷰 타입(기술, 인성) |  | 기획: 기술 면접, 인성 면접 중 택1
-ENUM(technical, behavioral) |
+| interview_type | VARCHAR(255) | NOT NULL | 인터뷰 타입(기술, 인성) |  | 기획: 기술 면접/인성 면접 중 택1, ENUM(technical, behavioral) |
 | total_feedback | TEXT | NULL | 면접 종료 후 평가 |  |  |
 | ai_session_id | VARCHAR(36) | NULL | AI 서버 세션 아이디 |  | AI 서버와의 세션 매핑/운영 추적을 위해 저장 |
 | started_at | TIMESTAMP | NULL | 면접 시작 시간 |  | 리포트 및 분석용 |
@@ -197,10 +188,8 @@ ENUM(technical, behavioral) |
 | interview_id | BIGINT | NOT NULL | 소속 면접 세션 | FK (Interview) |  |
 | turn_no | INT | NOT NULL | 순번 |  | 질문 답변 순서가 깨지지 않기 위해 필요 |
 | question | TEXT | NULL | 질문 |  |  |
-| answer_input_type | VARCHAR(255)
- | NULL | 답변 입력 방식(텍스트, 오디오) |  | ENUM(TEXT, AUDIO)
-기능 요구(텍스트/음성)에 직접 대응해야 하므로 필요 |
-| answer | TEXT | NULL | 답변 |  | 질문 저장 시점에는 답변이 없으므로 NULL 허용이 필요 |
+| answer_input_type | VARCHAR(255) | NULL | 답변 입력 방식(텍스트, 오디오) |  | ENUM(TEXT, AUDIO) |
+| answer | TEXT | NULL | 답변 |  | 질문 저장 시점에는 답변이 없으므로 NULL 허용 |
 | asked_at | TIMESTAMP | NOT NULL | 질문 시각  |  |  |
 | ai_responded_at | TIMESTAMP | NULL | AI 응답(수신) 시각 |  |  |
 | answered_at | TIMESTAMP | NULL | 답변 일자 |  | 사용자 반응 시간(지연/품질) 분석 |
@@ -223,14 +212,12 @@ ENUM(technical, behavioral) |
 | **필드명** | **데이터 타입** | **제약 조건** | **기능적 역할** | **PK/FK** | 설계 근거 및 특이사항 |
 | --- | --- | --- | --- | --- | --- |
 | id | BIGINT | AUTO_INCREMENT | 기업 식별자 | PK |  |
-| name | VARCHAR(200) | NOT NULL
-UNIQUE | 기업명 |  | 회사명 입력을 통해 자동완성/선택하는 UI가 있으므로 NOT NULL, UNIQUE 필요 |
+| name | VARCHAR(200) | NOT NULL, UNIQUE | 기업명 |  | 회사명 입력을 통해 자동완성/선택하는 UI가 있으므로 NOT NULL, UNIQUE 필요 |
 | preferred | TEXT | NULL | 우대사항 |  |  |
 | ideal_talent | TEXT | NULL | 인재상 |  |  |
 | is_verified | BOOLEAN | NOT NULL | 검증된 회사인지 여부 |  | 유저가 직접 입력한 회사일 경우, is_verified = false로 저장 |
 | created_at | TIMESTAMP | NOT NULL | 생성 일자 |  | 생성 일자 |
-| updated_at | TIMESTAMP | NOT NULL | 갱신 일자 |  | 갱신 일자
-변경 추적 및 캐시 무효화 |
+| updated_at | TIMESTAMP | NOT NULL | 갱신 일자 |  | 갱신 일자, 변경 추적 및 캐시 무효화 |
 
 # Position_Chat_Chatroom
 
@@ -242,7 +229,7 @@ UNIQUE | 기업명 |  | 회사명 입력을 통해 자동완성/선택하는 UI�
 | **필드명** | **데이터 타입** | **제약 조건** | **기능적 역할** | **PK/FK** | 설계 근거 및 특이사항 |
 | --- | --- | --- | --- | --- | --- |
 | id | BIGINT | NOT NULL | 채팅방 식별자 | PK | AUTO_INCREMENT |
-| position_id | BIGINT | NOT NULL, UNIQUE | 포지션별 공개방 매핑 | FK (Positions) | 기획: 포지션별 방 8개 고정 |
+| position_id | BIGINT | NOT NULL, UNIQUE | 포지션별 공개방 매핑 | FK (Position) | 기획: 포지션별 방 8개 고정 |
 
 # Position_Chat_Usernumber
 
@@ -252,7 +239,7 @@ UNIQUE | 기업명 |  | 회사명 입력을 통해 자동완성/선택하는 UI�
 | **필드명** | **데이터 타입** | **제약 조건** | **기능적 역할** | **PK/FK** | 설계 근거 및 특이사항 |
 | --- | --- | --- | --- | --- | --- |
 | id | BIGINT | NOT NULL | 별칭 레코드 식별자 | PK | AUTO_INCREMENT |
-| chatroom_id | BIGINT | NOT NULL | 방 식별자 | FK (Chatroom) | 방 단위로 익명 번호가 부여되므로 FK 필요 |
+| chatroom_id | BIGINT | NOT NULL | 방 식별자 | FK (Position_Chat_Chatroom) | 방 단위로 익명 번호가 부여되므로 FK 필요 |
 | user_id | BIGINT | NOT NULL | 유저 아이디 | FK (User) | 유저 단위 별칭 조회 및 답장을 위해 필요 |
 | no | INT | NOT NULL | `익명 ${no}번`으로 채팅방 내 닉네임 사용  |  | 익명 번호 |
 | created_at | TIMESTAMP | NOT NULL | 생성 일자 |  |  |
@@ -271,14 +258,12 @@ UNIQUE | 기업명 |  | 회사명 입력을 통해 자동완성/선택하는 UI�
 | **필드명** | **데이터 타입** | **제약 조건** | **기능적 역할** | **PK/FK** | 설계 근거 및 특이사항 |
 | --- | --- | --- | --- | --- | --- |
 | id | BIGINT | AUTO_INCREMENT | 채팅 메시지 식별자 | PK |  |
-| chatroom_id | BIGINT | NOT NULL | 방 식별자 | FK (Chatroom) |  |
-| sender_id | BIGINT | NOT NULL | 발신자 | FK (User.id) | 작성자 식별/프로필 표시/차단 처리 등에 필요, 유저 탈퇴는 soft delete로 처리하여 메시지는 보존 |
+| chatroom_id | BIGINT | NOT NULL | 방 식별자 | FK (Position_Chat_Chatroom) |  |
+| sender_id | BIGINT | NOT NULL | 발신자 | FK (User) | 작성자 식별/프로필 표시/차단 처리 등에 필요, 유저 탈퇴는 soft delete로 처리하여 메시지는 보존 |
 | mention_user_id | BIGINT | NULL | 멘션 하는 메시지인 경우, 멘션하고자 하는 유저 포함 | FK (User.id) | 기획: 특정 유저 멘션 |
 | status | VARCHAR(255) | NOT NULL | 메시지 전송 상태(전송 중, 전송 완료, 실패) |  | ENUM(pending, sent, failed) |
-| role | VARCHAR(255) | NOT NULL | 메시지 종류(채팅) |  | ENUM(chat)
-추후 확장 가능성: 공지 |
-| message_type | VARCHAR(255) | NULL | 메시지 타입(텍스트, 이미지, 텍스트+이미지) |  | ENUM(text, image, mixed)
-추후 확장 가능성: 영상 등 |
+| role | VARCHAR(255) | NOT NULL | 메시지 종류(채팅) |  | ENUM(chat), 추후 확장 가능성: 공지 |
+| message_type | VARCHAR(255) | NULL | 메시지 타입(텍스트, 이미지, 텍스트+이미지) |  | ENUM(text, image, mixed), 추후 확장 가능성: 영상 등 |
 | message | TEXT | NULL | 보낸 내용 |  |  |
 | created_at | TIMESTAMP | NOT NULL | 생성 일자 |  | 수정/삭제가 불가능하므로 updated_at, deleted_at은 구현하지 않음 |
 
@@ -316,6 +301,24 @@ UNIQUE | 기업명 |  | 회사명 입력을 통해 자동완성/선택하는 UI�
 | **필드명** | **데이터 타입** | **제약 조건** | **기능적 역할** | **PK/FK** | 설계 근거 및 특이사항 |
 | --- | --- | --- | --- | --- | --- |
 | id | BIGINT | NOT NULL | 포지션 식별자 | PK | AUTO_INCREMENT |
-| name | VARCHAR(80) | NOT NULL, UNIQUE | 포지션명 |  | UNIQUE를 통해 중복 생성 사고를 차단 |
+| name | VARCHAR(80) | NOT NULL, UNIQUE | 포지션명 |  |  |
 
 # Notification
+
+- 테이블 정의서:
+    - 사용자에게 발생한 이벤트(이력서 생성/수정 결과, 채팅 답장)를 알림으로 저장하고, 읽음 여부/정렬 기준을 제공한다.
+
+| **필드명** | **데이터 타입** | **제약 조건** | **기능적 역할** | **PK/FK** | 설계 근거 및 특이사항 |
+| --- | --- | --- | --- | --- | --- |
+| id | BIGINT | NOT NULL | 알림 식별자 | PK | AUTO_INCREMENT, 공통 알림 row 식별 |
+| user_id | BIGINT | NOT NULL | 수신자 | FK (User) |  |
+| type | VARCHAR(50) | NOT NULL | 알림 종류(이력서, 채팅) |  | ENUM(resume, chat_reply) |
+| payload | JSON | NOT NULL | 알림 내용 |  |  |
+| read_at | TIMESTAMP | NULL | 읽음 처리 시각 |  | NULL이면 미확인 |
+| created_at | TIMESTAMP | NOT NULL | 생성 일자 |  | 알림함 최신순 정렬 기준 |
+
+### Index
+
+| **인덱스 종류** | **인덱스 거는 컬럼들** | **설계 근거** |
+| --- | --- | --- |
+| NON-UNIQUE INDEX | `(user_id, created_at)` | 알림 목록 조회 시 시간 순으로 빠르게 조회 |
