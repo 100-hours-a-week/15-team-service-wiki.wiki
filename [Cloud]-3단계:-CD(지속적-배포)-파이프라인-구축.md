@@ -144,7 +144,7 @@ SSH Pull 배포는 CI/CD 러너에서 원격 서버에 SSH로 접속하여 git p
 
 - [AI]
 
-<img width="4640" height="1920" alt="image" src="https://github.com/user-attachments/assets/4cd26921-3f48-40e7-a5f1-90bc07504744" />
+<img width="1600" height="600" alt="image" src="https://github.com/user-attachments/assets/4cd26921-3f48-40e7-a5f1-90bc07504744" />
 
 # 5. CD 파이프라인 구성 명세
 
