@@ -1,3 +1,9 @@
+# ERD
+
+### [ERD 링크](https://www.erdcloud.com/d/fFy2s9YfTvpeert8p)
+<img width="3510" height="1822" alt="Copy of team15 ERD (1)" src="https://github.com/user-attachments/assets/6ee49a5e-437e-4bd9-a6f7-4fdec5629f87" />
+
+
 # User
 
 - **테이블 정의서:**
