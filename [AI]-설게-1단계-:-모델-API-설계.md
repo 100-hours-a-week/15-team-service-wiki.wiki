@@ -12,18 +12,18 @@
 ---
 ## API 입력과 출력 형식 명세서
 
-#### 이력서 생성 
+### 이력서 생성 
 `/api/v1/resume/generate`
 
-###### **Request**
+### **Request**
 
-|     필드      |       타입        |            설명            |
-| :---------: | :-------------: | :----------------------: |
-|  repoUrls   |   `list[str]`   | 이력서 생성에 사용할 레포지토리 url 목록 |
-|  position   |      `str`      |          희망 포지션          |
-|   company   | `str` \| `null` |       희망 기업 (선택사항)       |
-| githubToken |      `str`      |     Github OAuth 토큰      |
-| callbackUrl |      `str`      |        결과 전송할 URL        |
+|     필드      |         타입          |            설명            |
+| :---------: | :-----------------: | :----------------------: |
+|  repoUrls   |     `string[]`      | 이력서 생성에 사용할 레포지토리 url 목록 |
+|  position   |      `string`       |          희망 포지션          |
+|   company   | `string` \| `null`  |       희망 기업 (선택사항)       |
+| githubToken |      `string`       |     Github OAuth 토큰      |
+| callbackUrl |      `string`       |        결과 전송할 URL        |
 
 ```json
 {
@@ -37,11 +37,11 @@
 }
 ```
 
-###### **Response**
+### **Response**
 
-|  필드   |  타입   |  설명  |
-| :---: | :---: | :--: |
-| jobId | `str` | UUID |
+|  필드   |    타입    |  설명  |
+| :---: | :------: | :--: |
+| jobId | `string` | UUID |
 
 **200 OK**
 ```json
@@ -72,14 +72,14 @@
 }
 ```
 
-###### **Callback**
+### **Callback**
 
-|   필드   |   타입   |       설명       |
-| :----: | :----: | :------------: |
-| jobId  | `str`  |      UUID      |
-| status | `str`  |     작업 결과      |
-| resume | `dict` | 생성된 이력서 (성공 시) |
-| error  | `dict` |  에러 정보(실패 시)   |
+|   필드   |    타입    |       설명       |
+| :----: | :------: | :------------: |
+| jobId  | `string` |      UUID      |
+| status | `string` |     작업 결과      |
+| resume | `object` | 생성된 이력서 (성공 시) |
+| error  | `object` |  에러 정보(실패 시)   |
 
 **성공 시**
 ```json
@@ -118,14 +118,14 @@
 
 ---
 
-#### 헬스 체크
+### 헬스 체크
 `/api/v1/health`
 
-###### **Response**
+### **Response**
 
-|   필드   |  타입   |      설명      |
-| :----: | :---: | :----------: |
-| status | `str` | GPU 서버 헬스 체크 |
+|   필드   |    타입    |      설명      |
+| :----: | :------: | :----------: |
+| status | `string` | GPU 서버 헬스 체크 |
 
 **200 OK**
 ```json
@@ -147,15 +147,15 @@
 
 ---
 
-#### 이력서 수정
+### 이력서 수정
 `/api/v2/resume/edit`
 
-###### **Request**
+### **Request**
 
-|   필드    |   타입   |     설명      |
-| :-----: | :----: | :---------: |
-| resume  | `dict` | 수정할 이력서 데이터 |
-| message | `str`  |   수정할 내용    |
+|   필드    |    타입    |     설명      |
+| :-----: | :------: | :---------: |
+| resume  | `object` | 수정할 이력서 데이터 |
+| message | `string` |   수정할 내용    |
 
 ```json
 {
@@ -173,13 +173,13 @@
 }
 ```
 
-###### **Response**
+### **Response**
 
-|   필드   |   타입   |         설명         |
-| :----: | :----: | :----------------: |
-| status | `str`  |       수행 결과        |
-| resume | `dict` | 수정된 이력서 데이터 (성공 시) |
-| error  | `dict` |    에러 정보 (실패 시)    |
+|   필드   |    타입    |         설명         |
+| :----: | :------: | :----------------: |
+| status | `string` |       수행 결과        |
+| resume | `object` | 수정된 이력서 데이터 (성공 시) |
+| error  | `object` |    에러 정보 (실패 시)    |
 
 **200 OK**
 ```json
@@ -222,16 +222,16 @@
 
 ---
 
-#### 면접 질문 생성
+### 면접 질문 생성
 `/api/v2/interview/generate`
 
-###### **Request**
+### **Request**
 
-|      필드       |   타입   |   설명    |
-| :-----------: | :----: | :-----: |
-|    resume     | `dict` | 이력서 데이터 |
-| interviewType | `str`  |  면접 종류  |
-|   position    | `str`  | 희망 포지션  |
+|      필드       |    타입    |   설명    |
+| :-----------: | :------: | :-----: |
+|    resume     | `object` | 이력서 데이터 |
+| interviewType | `string` |  면접 종류  |
+|   position    | `string` | 희망 포지션  |
 
 ```json
 {
@@ -250,20 +250,20 @@
 }
 ```
 
-###### **Response**
+### **Response**
 
-|    필드     |      타입      |  설명   |
-| :-------: | :----------: | :---: |
-|  status   |    `str`     | 수행 결과 |
-| questions | `list[dict]` | 질문 목록 |
-|   error   |    `dict`    | 에러 정보 |
+|    필드     |     타입     |  설명   |
+| :-------: | :--------: | :---: |
+|  status   |  `string`  | 수행 결과 |
+| questions | `object[]` | 질문 목록 |
+|   error   |  `object`  | 에러 정보 |
 
 **Questions 항목**
 
-|     필드     |  타입   |   설명   |
-| :--------: | :---: | :----: |
-| questionId | `str` | 질문 식별자 |
-|    text    | `str` | 질문 텍스트 |
+|     필드     |    타입    |   설명   |
+| :--------: | :------: | :----: |
+| questionId | `string` | 질문 식별자 |
+|    text    | `string` | 질문 텍스트 |
 
 
 **200 OK**
@@ -307,14 +307,14 @@
 
 ---
 
-#### 사용자 음성 답변 텍스트 변환
+### 사용자 음성 답변 텍스트 변환
 `/api/v2/interview/stt`
 
-###### **Request**
+### **Request**
 
-|    필드     |      타입      |    설명     |
-| :-------: | :----------: | :-------: |
-| audioFile | `file(webm)` | 사용자 음성 파일 |
+|    필드     |    타입    |    설명     |
+| :-------: | :------: | :-------: |
+| audioFile | `binary` | 사용자 음성 파일 |
 
 ```
 POST /api/v2/interview/stt
@@ -323,13 +323,13 @@ Content-Type: multipart/form-data
 audioFile: (binary file data)
 ```
 
-###### **Response**
+### **Response**
 
-|   필드   |   타입   |   설명    |
-| :----: | :----: | :-----: |
-| status | `str`  |  수행 결과  |
-|  text  | `str`  | 변환된 텍스트 |
-| error  | `dict` |  에러 정보  |
+|   필드   |    타입    |   설명    |
+| :----: | :------: | :-----: |
+| status | `string` |  수행 결과  |
+|  text  | `string` | 변환된 텍스트 |
+| error  | `object` |  에러 정보  |
 
 **200 OK**
 ```json
@@ -363,23 +363,24 @@ audioFile: (binary file data)
 
 ---
 
-#### 면접 결과
+### 면접 결과
 `/api/v2/interview/result`
-###### **Request**
 
-|      필드       |      타입      |   설명    |
-| :-----------: | :----------: | :-----: |
-| interviewType |    `str`     |  면접 종류  |
-|   position    |    `str`     | 희망 포지션  |
-|    qnaList    | `list[dict]` | 질의응답 목록 |
+### **Request**
+
+|      필드       |     타입     |   설명    |
+| :-----------: | :--------: | :-----: |
+| interviewType |  `string`  |  면접 종류  |
+|   position    |  `string`  | 희망 포지션  |
+|    qnaList    | `object[]` | 질의응답 목록 |
 
 **Qna List 항목**
 
-|     필드     |  타입   |   설명   |
-| :--------: | :---: | :----: |
-| questionId | `str` | 질문 식별자 |
-|  question  | `str` | 질문 텍스트 |
-|   answer   | `str` | 사용자 답변 |
+|     필드     |    타입    |   설명   |
+| :--------: | :------: | :----: |
+| questionId | `string` | 질문 식별자 |
+|  question  | `string` | 질문 텍스트 |
+|   answer   | `string` | 사용자 답변 |
 ```json
 {
   "interviewType": "technical",
@@ -399,22 +400,22 @@ audioFile: (binary file data)
 }
 ```
 
-###### **Response**
+### **Response**
 
-|    필드    |      타입      |   설명   |
-| :------: | :----------: | :----: |
-|  status  |    `str`     | 수행 결과  |
-| feedback |    `str`     | 종합 평가  |
-| results  | `list[dict]` | 질문별 결과 |
-|  error   |    `dict`    | 에러 정보  |
+|    필드    |     타입     |   설명   |
+| :------: | :--------: | :----: |
+|  status  |  `string`  | 수행 결과  |
+| feedback |  `string`  | 종합 평가  |
+| results  | `object[]` | 질문별 결과 |
+|  error   |  `object`  | 에러 정보  |
 
 **Result 항목**
 
-|     필드      |  타입   |   설명   |
-| :---------: | :---: | :----: |
-| questionId  | `str` | 질문 식별자 |
-| modelAnswer | `str` | 모범 답변  |
-|  feedback   | `str` |  피드백   |
+|     필드      |    타입    |   설명   |
+| :---------: | :------: | :----: |
+| questionId  | `string` | 질문 식별자 |
+| modelAnswer | `string` | 모범 답변  |
+|  feedback   | `string` |  피드백   |
 
 **200 OK**
 ```json
@@ -450,111 +451,6 @@ audioFile: (binary file data)
 **500 Internal Server Error**
 ```json
 {
-  "status": "failed",
-  "error": {
-    "code": "Error Code",
-    "message": "Error Message"
-  }
-}
-```
-
-### v3 (이력서 생성 희망 기업 추가)
-
-#### 이력서 생성 (v1 확장)
-`/api/v3/resume/generate`
-###### **Request**
-
-|     필드      |       타입        |            설명            |
-| :---------: | :-------------: | :----------------------: |
-|  repoUrls   |   `list[str]`   | 이력서 생성에 사용할 레포지토리 url 목록 |
-|  position   |      `str`      |          희망 포지션          |
-|   company   | `str` \| `null` |       희망 기업 (선택사항)       |
-| githubToken |      `str`      |     Github OAuth 토큰      |
-| callbackUrl |      `str`      |        결과 전송할 URL        |
-```json
-{
-  "repoUrls": [
-    "https://github.com/user/commit-web-backend",
-    "https://github.com/user/chatbot-frontend"
-  ],
-  "position": "backend",
-  "company": "kakao",
-  "githubToken": "ghp_xxxxxxxxxxxx",
-  "callbackUrl": "https://spring-server.com/api/v1/resume/callback"
-}
-```
-
-###### **Response**
-
-|  필드   |  타입   |  설명  |
-| :---: | :---: | :--: |
-| jobId | `str` | UUID |
-
-**200 OK**
-```json
-{
-  "jobId": "550e8400-e29b-41d4-a716-446655440000"
-}
-```
-
-**400 Bad Request**
-```json
-{
-  "status": "failed",
-  "error": {
-    "code": "Error Code",
-    "message": "Error Message"
-  }
-}
-```
-
-**500 Internal Server Error**
-```json
-{
-  "status": "failed",
-  "error": {
-    "code": "Error Code",
-    "message": "Error Message"
-  }
-}
-```
-
-###### **Callback**
-
-|   필드   |   타입   |       설명       |
-| :----: | :----: | :------------: |
-| jobId  | `str`  |      UUID      |
-| status | `str`  |     작업 결과      |
-| resume | `dict` | 생성된 이력서 (성공 시) |
-| error  | `dict` |  에러 정보(실패 시)   |
-
-**성공 시**
-```json
-{
-  "jobId": "550e8400-e29b-41d4-a716-446655440000",
-  "status": "success",
-  "resume": {
-    "techStack": ["Java", "Spring Boot", "JPA", "TypeScript", "React"],
-    "projects": [
-      {
-        "name": "commit-web-backend",
-        "repoUrl": "https://github.com/user/commit-web-backend",
-        "description": "RESTful API 기반 백엔드 서버 개발, JWT 인증 및 JPA를 활용한 데이터 관리 구현"
-      },
-      {
-        "name": "chatbot-frontend",
-        "repoUrl": "https://github.com/user/chatbot-frontend",
-        "description": "실시간 채팅 UI 구현, 웹소켓을 활용한 메시지 송수신 기능 개발"
-      }
-    ]
-  }
-}
-```
-
-**실패 시**
-```json
-{
-  "jobId": "550e8400-e29b-41d4-a716-446655440000",
   "status": "failed",
   "error": {
     "code": "Error Code",
