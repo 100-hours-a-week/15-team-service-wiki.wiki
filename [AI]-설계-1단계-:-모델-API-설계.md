@@ -7,7 +7,7 @@
 |      POST       |    /api/v2/resume/edit     |    사용자에게 수정할 부분 입력 받은 후, 이력서 수정 결과 반환    |
 |      POST       | /api/v2/interview/generate | 선택한 이력서로 모의 면접 질문 생성 후 질문들과 오디오 변환 결과 반환 |
 |      POST       |   /api/v2/interview/stt    |       사용자의 음성 답변을 텍스트 형태로 변환 결과 반환       |
-|      POST       |  /api/v2/interview/result  | 모의 면접에서 사용자의 답변 피드백 및 모의 답변 결과 생성 결과 반환  |
+|      POST       |  /api/v2/interview/result  | 모의 면접에서 사용자의 답변 피드백 및 모범 답변 결과 반환  |
 
 ---
 ## API 입력과 출력 형식 명세서
