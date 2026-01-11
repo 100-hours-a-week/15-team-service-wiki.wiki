@@ -10,6 +10,8 @@
 <h1> ☁️ Cloud Wiki </h1>
     <ul>
         <li><a href="https://github.com/100-hours-a-week/15-team-service-wiki/wiki/%5BCloud%5D-1단계:-개발-초기단계-Big-Bang-수작업-배포방식-설계"> 설계1) 개발 초기 Big Bang 수작업 배포 설계</a> </li>
+        <li><a href="https://github.com/100-hours-a-week/15-team-service-wiki/wiki/%5BCloud%5D-2단계:-개발-초기단계-CI-설계"> 설계2) 개발 초기 CI 설계</a> </li>
+        <li><a href="https://github.com/100-hours-a-week/15-team-service-wiki/wiki/%5BCloud%5D-3단계:-CD(지속적-배포)-파이프라인-구축"> 설계3) 개발 초기 CD 설계</a> </li>
     </ul>
 
 <h1> 🖥️ BE Wiki </h1>
