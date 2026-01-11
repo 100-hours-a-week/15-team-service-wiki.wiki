@@ -118,7 +118,7 @@ SSH Pull 배포는 CI/CD 러너에서 원격 서버에 SSH로 접속하여 git p
 - [BE]
 
 - [AI]
-<img width="302" height="252" alt="image" src="https://www.notion.so/image/attachment%3Ad5bd45e3-e61d-4521-9a89-a1a958826c2c%3Aimage.png?table=block&id=2e37d817-ab0a-807b-95f6-c0469cee4488&spaceId=9947d817-ab0a-8185-bd47-000351989b25&width=2000&userId=7b989bce-4810-4ed7-8fce-37e44a91313f&cache=v2" />
+<img width="800" height="300" alt="image" src="https://github.com/user-attachments/assets/4cd26921-3f48-40e7-a5f1-90bc07504744" />
 
 <br/>
 
