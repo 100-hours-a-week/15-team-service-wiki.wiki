@@ -1,7 +1,7 @@
 # ERD
 
 ### [ERD 링크](https://www.erdcloud.com/d/fFy2s9YfTvpeert8p)
-<img width="1000" height="519" alt="Copy of team15 ERD (1)" src="https://github.com/user-attachments/assets/6ee49a5e-437e-4bd9-a6f7-4fdec5629f87" />
+<img width="1000" alt="public team 15 ERD" src="https://github.com/user-attachments/assets/c9633396-3bd3-4cfc-9640-422565b9577f" />
 
 
 # User
