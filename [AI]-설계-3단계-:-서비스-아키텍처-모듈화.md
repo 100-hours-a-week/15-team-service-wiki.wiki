@@ -190,7 +190,7 @@ API Layer
 Domain Layer (Resume Service, Interview Service)
     │
     ▼
-Infrastructure Layer (LLM Client, STT Client, GitHub Client)
+Infrastructure Layer (LLM Client, STT Client)
     │
     ▼
 External Services (RunPod)
