@@ -27,9 +27,9 @@
 
 | **인덱스 종류** | **인덱스 거는 컬럼들** | **설계 근거** |
 | --- | --- | --- |
-| NON-UNIQUE INDEX | `(status)` | 차단되거나 비활성화되지 않은 상태의 정상 유저 조회 |
+|  |  |  |
 
-# OAuth
+# Auth
 
 - **테이블 정의서:**
     - Auth 테이블은 사용자 `User`의 OAuth 인증 정보를 저장한다.
@@ -38,8 +38,7 @@
 | **필드명** | **데이터 타입** | **제약 조건** | **기능적 역할** | **PK/FK** | 설계 근거 및 특이사항 |
 | --- | --- | --- | --- | --- | --- |
 | id | BIGINT | NOT NULL | Auth 고유 식별자 | PK | AUTO_INCREMENT |
-| user_id | BIGINT | NOT NULL, UNIQUE | 사용자 식별자 | FK (User) | User 1명당 Auth 1개(1:1)를 강제하기 위해 UNIQUE를 부여
-로그인 콜백 처리 시 user 단위로 Auth를 즉시 찾을 수 있어 조인 비용이 낮음 |
+| user_id | BIGINT | NOT NULL, UNIQUE | 사용자 식별자 | FK (User) | User 1명당 Auth 1개(1:1)를 강제하기 위해 UNIQUE를 부여, 로그인 콜백 처리 시 user 단위로 Auth를 즉시 찾을 수 있어 조인 비용이 낮음 |
 | provider | VARCHAR(255) | NOT NULL | Oauth 제공자 |  | ENUM(github) |
 | provider_user_id | VARCHAR(255) | NOT NULL | Provider에서 제공하는 유저의 고유한 ID (Github에서 제공하는 고유한 숫자 ID) |  | username 변경 가능성 대비, 불변 식별자로 사용(중복 가입 방지 기준) |
 | provider_username | VARCHAR(255) | NULL | Provider에서 제공하는 유저의 변경 가능한 ID (Github의 username을 위해 생성) |  | UI 표기/레포 조회 시 사용되는 값, 유저의 변경으로 값이 달라질 수 있음 |
@@ -153,6 +152,28 @@
 | --- | --- | --- |
 | UNIQUE INDEX | `(resume_id, version_no)`  | 한 이력서의 중복 버전 번호 방지 |
 
+# Resume_Version_Message
+
+- **테이블 정의서:**
+    - Resume_Version에서 유저가 수정을 위해 AI와 나눈 대화 내역을 저장한다.
+
+| **필드명** | **데이터 타입** | **제약 조건** | **기능적 역할** | **PK/FK** | 설계 근거 및 특이사항 |
+| --- | --- | --- | --- | --- | --- |
+| id | BIGINT | AUTO_INCREMENT | 버전 식별자 | PK |  |
+| resume_version_id | BIGINT | NOT NULL | 상위 이력서 | FK (Resume_Version) | 이력서 버전별 채팅을 저장하기 위함 |
+| turn_no | INT | NOT NULL | 순번 |  | 질문 답변 답변 순서가 깨지지 않기 위해 필요 |
+| question | TEXT | NOT NULL | 질문 |  |  |
+| answer | TEXT | NULL | 답변 |  |  |
+| ai_task_id | TEXT | NULL | AI 작업 식별자 |  |  |
+| created_at | TIMESTAMP | NOT NULL | 생성 일자 |  |  |
+| updated_at | TIMESTAMP | NULL | 갱신 일자 |  |  |
+
+### Index
+
+| **인덱스 종류** | **인덱스 거는 컬럼들** | **설계 근거** |
+| --- | --- | --- |
+| UNIQUE INDEX | `(id, resume_version_id, turn_no)`  | 특정 버전의 이력서의 중복된 채팅 턴 번호 방지 |
+
 # Interview
 
 - **테이블 정의서:**
@@ -225,6 +246,12 @@
 | created_at | TIMESTAMP | NOT NULL | 생성 일자 |  | 생성 일자 |
 | updated_at | TIMESTAMP | NOT NULL | 갱신 일자 |  | 갱신 일자, 변경 추적 및 캐시 무효화 |
 
+### Index
+
+| **인덱스 종류** | **인덱스 거는 컬럼들** | **설계 근거** |
+| --- | --- | --- |
+| UNIQUE INDEX | `(name)` | 동일한 이름의 company 생성 방지, 유저가 새로 추가할 경우 해당 company가 존재하는지 조회 |
+
 # Position_Chat_Chatroom
 
 - 테이블 정의서:
@@ -237,7 +264,7 @@
 | id | BIGINT | NOT NULL | 채팅방 식별자 | PK | AUTO_INCREMENT |
 | position_id | BIGINT | NOT NULL, UNIQUE | 포지션별 공개방 매핑 | FK (Position) | 기획: 포지션별 방 8개 고정 |
 
-# Position_Chat_Usernumber
+# Position_Chat_Username
 
 - 테이블 정의서:
     - 채팅방 내에서 사용자의 익명 표시를 위한 닉네임(익명 번호)을 저장하는 테이블이다.
@@ -254,7 +281,7 @@
 
 | **인덱스 종류** | **인덱스 거는 컬럼들** | **설계 근거** |
 | --- | --- | --- |
-| UNIQUE INDEX | `(chatroom_id, user_id, no)` | 유저가 방 내에서 유일한 익명 번호를 얻도록 강제 |
+| COVERING, UNIQUE INDEX | `(chatroom_id, user_id, no)` | 유저가 방 내에서 유일한 익명 번호를 얻도록 강제 |
 
 # Position_Chat_Message
 
@@ -266,7 +293,7 @@
 | id | BIGINT | AUTO_INCREMENT | 채팅 메시지 식별자 | PK |  |
 | chatroom_id | BIGINT | NOT NULL | 방 식별자 | FK (Position_Chat_Chatroom) |  |
 | sender_id | BIGINT | NOT NULL | 발신자 | FK (User) | 작성자 식별/프로필 표시/차단 처리 등에 필요, 유저 탈퇴는 soft delete로 처리하여 메시지는 보존 |
-| mention_user_id | BIGINT | NULL | 멘션 하는 메시지인 경우, 멘션하고자 하는 유저 포함 | FK (User.id) | 기획: 특정 유저 멘션 |
+| mention_user_id | BIGINT | NULL | 멘션 하는 메시지인 경우, 멘션하고자 하는 유저 포함 | FK (User) | 기획: 특정 유저 멘션 |
 | status | VARCHAR(255) | NOT NULL | 메시지 전송 상태(전송 중, 전송 완료, 실패) |  | ENUM(pending, sent, failed) |
 | role | VARCHAR(255) | NOT NULL | 메시지 종류(채팅) |  | ENUM(chat), 추후 확장 가능성: 공지 |
 | message_type | VARCHAR(255) | NULL | 메시지 타입(텍스트, 이미지, 텍스트+이미지) |  | ENUM(text, image, mixed), 추후 확장 가능성: 영상 등 |
