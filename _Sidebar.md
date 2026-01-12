@@ -17,7 +17,8 @@
 <h1> 🖥️ BE Wiki </h1>
     <ul>
         <li><a href="https://github.com/100-hours-a-week/15-team-service-wiki/wiki/Backend-Wiki"> BE Wiki</a> </li>
-        <li><a href="link"> 설계1) 제목</a> </li>
+        <li><a href="https://github.com/100-hours-a-week/15-team-service-wiki/wiki/%5BBackend%5D-ERD"> 설계1) ERD</a> </li>
+        <li><a href="link"> 설계2) </a> </li>
     </ul>
 
 <h1> 🎨 FE Wiki </h1>
