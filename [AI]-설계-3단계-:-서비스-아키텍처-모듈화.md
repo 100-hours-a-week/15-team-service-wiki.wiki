@@ -1,5 +1,4 @@
 # 1. 서비스 아키텍처 다이어그램
-<img width="630" height="706" alt="image" src="https://github.com/user-attachments/assets/ae387649-953c-4ff2-8c00-6a7bb44b7549" />
 
 
 # 2. 모듈별 책임과 기능
