@@ -3,14 +3,15 @@
 1. langchain : langgraph 워크플로우 구성
 2. pydantic ai : 타입 검증 및 안정성
 # tools
-1. 이력서 생성 시 레포지토리 분석 -> agent tool 로 구현
-2. 모의 면접 질문 생성 시 기업 인재 상 -> mcp 웹 검색 이용
+1. 이력서 생성 시 레포지토리 분석 -> Agent tool 구현
+2. 모의 면접 질문 생성 시 기업 인재 상 -> MCP 웹 검색 이용
 
 # 모델
 ## LLM
 - qwen 14b awq (Dense)
-- a.x 4.0-light(7b) 
+- a.x 4.0-light (7b) 
 - gpt oss 20b (MoE)
+
 ## STT
 - faster-whisper large v3
 
