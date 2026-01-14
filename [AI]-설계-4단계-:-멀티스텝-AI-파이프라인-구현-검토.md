@@ -14,7 +14,7 @@
 ```mermaid
 flowchart TD
     Supervisor["관리자"]
-    Output["출력: 고품질 이력서"]
+    Output["출력: 이력서"]
 
     subgraph Team ["협업 에이전트 팀"]
         direction TB
