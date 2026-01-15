@@ -16,8 +16,11 @@
 - Build Tool : Gradle
 - ORM/DB Access : Spring Data JPA, QueryDSL
 
+- MessageQueue : Redis pub/sub, RabbitMQ
+- Cache : Redis
+
 **Database**
-- RDBMS : 
+- RDBMS : MySQL
 - NoSQL : 
 
 **Observability**
@@ -87,7 +90,13 @@
 **예상되는 트레이드오프**
 - 진행 중
 
-
+| **후보군** | **특성** | **장점** | **단점** |
+| --- | --- | --- | --- |
+| Kafka | - 분산 이벤트 스트리밍 플랫폼 <br /> - Topic을 파티션으로 분할해 append-only로 기록 <br /> - 파티션 내 순서 보장 <br /> - Consumer는 오프셋 기반으로 데이터를 읽고 Retention 정책에 따라 데이터 일정 기간 보관 및 재처리 가능 <br /> - 이벤트 브로커 | - 이벤트 재처리/재구축 <br /> - 분산 시스템을 기준으로 설계되었기에 분산, 복제 구성 쉬움 <br /> - 여러 Consumer-group이 동일 토픽을 독립적으로 소비 가능 | - fan-out 용도로 사용하고자 한다면 Consumer group 및 구독 구조를 추가 설계해야 함 |
+| RabbitMQ | - AMQP 기반 메시지 브로커 <br /> - Producer message를 exchange에서 publish, binding/라우팅 규칙으로 queue로 전달 <br /> - Consumer가 이벤트를 가져간 뒤 ACK를 보내면 큐에서 제거 | - ACK 기반 메시지 처리 완료 <br /> - DLX/DLQ | - 미바인딩, 라우팅 설정 오류 시 메시지 유실 가능 |
+| Redis Pub/Sub | - 실시간 채널 브로드 캐스트 <br /> - Publish 시점에 구독 중인 상대에게 즉시 전달 <br /> - 휘발성 | - 브로드캐스트가 매우 간단, 빠름 <br /> - 구성 및 개발 난이도가 쉬움 | - 메시지 내구성/재처리/백프레셔 등의 운영 기능 부재 |
+| Redis Streams | - Redis 내구성 스트림 <br /> - 로그 누적 <br /> - 나중에 읽기나 재처리 가능 |  |  |
+| AWS SQS | - AWS managed queue service <br /> - 두 종류의 큐가 있음 (Standard Queue, FIFO Queue) <br /> - Standard Queue : at-least-once 전달 <br /> - FIFO Queue : 순서 보장, 중복 제거 <br /> - Visibility Timeout : 메시지가 보내지는 순간 숨김 처리 | - 운영 부담 낮음 <br /> - 높은 내구성 및 가용성 | - 비용 <br /> - AWS 종속 <br /> - 여러 소비자에게 동시 브로드캐스트 원하는 경우 추가 구현 필요 <br /> - Standard는 순서 완전 보장 불가능 <br /> - FIFO는 처리량과 제약 존재 
 
 ### Redis
 
