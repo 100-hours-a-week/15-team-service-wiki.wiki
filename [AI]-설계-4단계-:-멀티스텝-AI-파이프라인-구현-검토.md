@@ -131,8 +131,8 @@ flowchart TD
 flowchart TD
     InputEval["입력: 모의 면접 기록, 면접유형"]
     TypeCheck{"면접 유형?"}
-    Tech["기술 면접관"]
-    HR["인사 면접관"]
+    Tech["기술 면접관 에이전트"]
+    HR["인사 면접관 에이전트"]
     Coach["종합 코치"]
     OutputEval["출력: 면접 리포트"]
 
