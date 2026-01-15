@@ -1,7 +1,7 @@
 
 # 1. 컨테이너 구조 다이어그램
 
-<img width="1317" height="1428" alt="Untitled-6" src="https://github.com/user-attachments/assets/f4e613cc-acb5-489c-ba5d-8ce7a31db8ba" />
+<img width="1000" height="1100" alt="Untitled-6" src="https://github.com/user-attachments/assets/f4e613cc-acb5-489c-ba5d-8ce7a31db8ba" />
 
 
 ## 아키텍처 변경사항
