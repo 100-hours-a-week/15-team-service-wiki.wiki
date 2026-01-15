@@ -48,8 +48,8 @@
 
 | 분류 | 기술 |
 |------|------|
-| Frontend | Ex) React, TypeScript |
-| Backend | Spring Boot , FastAPI|
+| Frontend | React, JavaScript |
+| Backend | Java, Spring Boot, Python, FastAPI |
 | DevOps | GitHub Actions, Docker, Nginx, AWS |
 
 <br>
@@ -80,7 +80,7 @@
 <br>
 
 ## ERD 설계
-- [ERD Cloud (작성중)](https://www.erdcloud.com/d/fCfH9rQqNXPjAtYG2)
+- [ERD Cloud](https://www.erdcloud.com/d/fCfH9rQqNXPjAtYG2)
 
 <br>
 
