@@ -188,11 +188,11 @@ FastAPI의 경우에는 외부 Runpod Serverless 엔드포인트도 호출해야
 호출대상인 GitHubAPI, Runpod이 AWS 서비스가 아니기 때문에 VPC Endpoint는 사용할 수 없고 아래 2방법 중에 한가지를 선택해야 한다.
 
 - NAT GW : 비싸지만 운영/구현이 아주 간편
-- Bastion : 싸지만 운영/구현이 아주 복잡
+- Bastion : 싸지만 운영/구현이 아주 복잡, 단일장애포인트가 될 수 있으며, 병목을 유발할 수 있음
 
 <img width="619" height="521" alt="Screenshot 2026-01-15 at 2 25 58 PM" src="https://github.com/user-attachments/assets/fffd211f-01f4-4720-a752-6ab16b39bb8d" />
 
-개발 당시 클라우드 인프라 구현 진척상황에 따라 개발 리소스(시간 및 돈)가 많이 남는다면 1안, 부족하다면 2안을 택하기로 한다. 
+개발 당시 클라우드 인프라 구현 진척상황에 따라 개발 리소스(시간 및 돈)가 많이 남는다면 1안, 부족하다면 2안을 택하기로 한다.
 
 
 
