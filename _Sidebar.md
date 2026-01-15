@@ -19,7 +19,7 @@
     <ul>
         <li><a href="https://github.com/100-hours-a-week/15-team-service-wiki/wiki/Backend-Wiki"> BE Wiki</a> </li>
         <li><a href="https://github.com/100-hours-a-week/15-team-service-wiki/wiki/%5BBackend%5D-ERD">ERD 설계</a> </li>
-        <li><a href="[link](https://github.com/100-hours-a-week/15-team-service-wiki/wiki/%5BBackend%5D-%EA%B8%B0%EC%88%A0-%EC%8A%A4%ED%83%9D-%EC%84%A0%EC%A0%95)">기술 스택 선정</a> </li>
+        <li><a href="https://github.com/100-hours-a-week/15-team-service-wiki/wiki/%5BBackend%5D-%EA%B8%B0%EC%88%A0-%EC%8A%A4%ED%83%9D-%EC%84%A0%EC%A0%95">기술 스택 선정</a> </li>
     </ul>
 
 <h1> 🎨 FE Wiki </h1>
