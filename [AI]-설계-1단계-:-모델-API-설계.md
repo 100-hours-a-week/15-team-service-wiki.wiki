@@ -312,15 +312,14 @@
 
 ### **Request**
 
-|    필드     |    타입    |    설명     |
-| :-------: | :------: | :-------: |
-| audioFile | `binary` | 사용자 음성 파일 |
+|   필드    |   타입    |        설명        |
+| :------: | :------: | :--------------: |
+| audioUrl | `string` | S3에 업로드된 음성 파일 URL |
 
-```
-POST /api/v2/interview/stt
-Content-Type: multipart/form-data
-
-audioFile: (binary file data)
+```json
+{
+  "audioUrl": "https://s3.amazonaws.com/bucket/audio.wav"
+}
 ```
 
 ### **Response**
