@@ -60,7 +60,7 @@ CUDA: 12.8
 ---
 
 ## 3. 인프라 선정 근거 (Infrastructure Strategy)
-본 프로젝트는 NVIDIA L40S (48GB)를 기반으로 운용하기로 결정했다. 이는 가상화된 GPU 환경(RunPod Serverless 등)에서의 비용 효율성과 실제 추론 성능을 종합적으로 고려한 결과이다.
+### GPU 선정: NVIDIA L40S (48GB)
 
 ### 3.1 RunPod Serverless 비용 분석 (Cost-Effectiveness)
 A100 대비 L40S는 서버리스 과금 체계에서 명확한 가격 우위를 점하고 있다. (2026년 RunPod 기준)
