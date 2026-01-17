@@ -21,6 +21,110 @@
 
 ## 아키텍처 다이어그램
 
+```mermaid
+graph TB
+    User([User])
+
+    subgraph "AWS Cloud"
+        Route53[Route53<br/>DNS]
+
+        subgraph "Frontend"
+            CloudFront[CloudFront CDN]
+            S3[S3<br/>Static Hosting]
+        end
+
+        ALB[AWS ALB<br/>Load Balancer]
+
+        subgraph "Auto Scaling Group - FastAPI"
+            FastAPI1[FastAPI EC2<br/>Python Backend]
+            FastAPI2[FastAPI EC2<br/>Python Backend]
+        end
+
+        subgraph "Auto Scaling Group - Spring Boot"
+            Spring1[Spring Boot EC2<br/>API Server]
+            Spring2[Spring Boot EC2<br/>API Server]
+        end
+
+        subgraph "Auto Scaling Group - Chat Server"
+            Chat1[Chat Server EC2<br/>WebSocket+STOMP]
+            Chat2[Chat Server EC2<br/>WebSocket+STOMP]
+        end
+
+        Redis[(Redis<br/>Cache + Pub/Sub)]
+        MySQL[(MySQL<br/>RDS)]
+        MongoDB[(MongoDB<br/>Atlas/EC2)]
+
+        ServiceDiscovery[Service Discovery<br/>AWS Service Discovery]
+
+        subgraph "Runpod Serverless"
+            LLMWorker[LLM Worker<br/>GPU Instance]
+            STTWorker[STT Worker<br/>GPU Instance]
+        end
+
+        RunpodQueue1[Runpod Queue<br/>LLM]
+        RunpodQueue2[Runpod Queue<br/>STT]
+
+        LLMApi[LLM API<br/>External]
+        VectorDB[(VectorDB<br/>Pinecone/Qdrant)]
+    end
+
+    User --> Route53
+    Route53 --> CloudFront
+    CloudFront --> S3
+    CloudFront --> ALB
+
+    ALB --> FastAPI1
+    ALB --> FastAPI2
+    ALB --> Spring1
+    ALB --> Spring2
+    ALB --> Chat1
+    ALB --> Chat2
+
+    FastAPI1 --> Redis
+    FastAPI2 --> Redis
+    Spring1 --> Redis
+    Spring2 --> Redis
+    Chat1 --> Redis
+    Chat2 --> Redis
+
+    Spring1 --> MySQL
+    Spring2 --> MySQL
+
+    Chat1 --> MongoDB
+    Chat2 --> MongoDB
+
+    Spring1 -.-> ServiceDiscovery
+    Spring2 -.-> ServiceDiscovery
+    Chat1 -.-> ServiceDiscovery
+    Chat2 -.-> ServiceDiscovery
+
+    FastAPI1 --> RunpodQueue1
+    FastAPI2 --> RunpodQueue1
+    Spring1 --> RunpodQueue2
+    Spring2 --> RunpodQueue2
+
+    RunpodQueue1 --> LLMWorker
+    RunpodQueue2 --> STTWorker
+
+    LLMWorker --> LLMApi
+    LLMWorker --> VectorDB
+
+    style CloudFront fill:#ff9999
+    style S3 fill:#ff9999
+    style FastAPI1 fill:#ffcc99
+    style FastAPI2 fill:#ffcc99
+    style Spring1 fill:#ffcc99
+    style Spring2 fill:#ffcc99
+    style Chat1 fill:#ffcc99
+    style Chat2 fill:#ffcc99
+    style Redis fill:#99ccff
+    style MySQL fill:#99ccff
+    style MongoDB fill:#99ccff
+    style LLMWorker fill:#cc99ff
+    style STTWorker fill:#cc99ff
+
+```
+
 ## 기술 스택 요약표
 
 ### Backend
