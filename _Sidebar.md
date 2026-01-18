@@ -35,8 +35,10 @@
 
 <h1> 🗣️ 매주 타운홀 미팅 </h1>
     <ul>
-        <li><a href="https://github.com/100-hours-a-week/15-team-service-wiki/wiki/2026%E2%80%9001%E2%80%9012(월)-2주차-타운홀-미팅"> 2026-01-12(월) 2주차</a> </li>
+        <li><a href="https://github.com/100-hours-a-week/15-team-service-wiki/wiki/2026%E2%80%9001%E2%80%9012(월)-3주차-타운홀-미팅"> 2026-01-12(월) 3주차</a> </li>
+        <li><a href="https://github.com/100-hours-a-week/15-team-service-wiki/wiki/2026%E2%80%9001%E2%80%9019(월)-4주차-타운홀-미팅"> 2026-01-19(월) 4주차</a> </li>
     </ul>
+
 
 <h1> Templates </h1>
     <ul>
