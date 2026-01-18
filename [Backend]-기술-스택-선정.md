@@ -329,6 +329,7 @@ graph TB
 * AI API 서버로 보낼 작업 queueing을 위해서는 처리 완료 보장 및 실패 재시도를 보장하는 RabbitMQ를 채택.
 
 **왜 Kafka가 아닌 Redis pub/sub인가?**
+
 Redis pub/sub를 선택한 핵심 이유는 브로드캐스팅 동작 방식 때문입니다. Redis pub/sub는 특정 채널을 구독하는 모든 subscriber가 발행된 메시지를 수신하지만, Kafka(혹은 Redis Streams)는 동일한 consumer group 내에서 하나의 consumer만 메시지를 수신하는 로드밸런싱 방식으로 동작합니다. 따라서 여러 채팅 서버 인스턴스에 메시지를 동시에 전달하고자 하는 fan-out의 요구사항에 부합하기 위해서는 Redis pub/sub 사용이 Kafka에 비해 낫다고 평가하였습니다.
 
 Redis pub/sub의 특징 중 하나는 메시지 영속성이 없다는 점입니다. 구독자가 연결되어 있지 않을 때 발행된 메시지는 유실되며, 재전송이나 ACK 방식도 제공하지 않습니다. 그러나 현재 설계에서는 메시지가 Redis pub/sub로 발행되기 전, 데이터베이스에 데이터를 먼저 저장하고, 클라이언트가 재연결 시 데이터베이스에서 최신 메시지를 fetch하는 로직을 구현할 예정이므로 Redis pub/sub의 at-most-once 특성으로 인한 메시지 유실이 문제가 되지 않으리라 판단하였습니다.
@@ -451,10 +452,6 @@ Redis pub/sub의 특징 중 하나는 메시지 영속성이 없다는 점입니
 ## Testing
 
 ### **JUnit5 + AssertJ + Mockito / REST Assured**
-
-> * 코드 품질 보장
-> * 회귀 버그 방지
-> * Spring REST docs를 활용한 문서 생성을 위해 API 테스트 필수
 
 **선정 이유**
 
