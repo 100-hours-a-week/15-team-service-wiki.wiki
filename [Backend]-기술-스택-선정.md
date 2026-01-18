@@ -168,21 +168,9 @@ graph TB
 **코틀린과의 차이점**
 
 * Null Safety
-
-  * Java : 변수가 늘 null일 수 있으며 컴파일러가 null 체크를 하지 않아 런타임에 NPE 발생 가능
-  * Kotlin : nullable를 통해 null 가능성 명시 → 컴파일 시점에 null 체크
 * 가독성
 * Data class
-
-  * Java : getter, setter가 필요하면 Lombok을 통해 @Getter, @Setter와 같은 어노테이션 작성 필요
-  * Kotlin : Data class를 통해 작성 시 getter, setter 미작성 가능
-    컴파일 시 getter, setter가 단순하다면 필드 직접 접근처럼 인라이닝 → 메서드 호출 오버헤드를 줄임
-    var도 사용 가능하기에 불변 보장 여부는 개발자가 선택
 * Coroutine
-
-  * Java : 기존 Thread<br />  - JVM에서 처리<br />    - OS 레벨의 스레드 스케줄링 사용<br />    - JVM이 처리하므로 개발자가 제어할 수 없음
-  * Java : Virtual Thread<br />  - JVM이 플랫폼 스레드에 가상 스레드를 마운트/언마운트 하며 스케줄링
-  * Kotlin : Coroutine<br />  - 코루틴 코드를 State machine 형태로 변환 + Dispatcher가 처리<br />  - 애플리케이션 레벨의 스케줄링 = OS/JVM은 단순 함수 호출로 생각, 라이브러리/개발자가 제어 가능
 
 ## Framework
 
