@@ -44,11 +44,11 @@
 
 <br>
 
-## 기술 스택 (확정전)
+## 기술 스택
 
 | 분류 | 기술 |
 |------|------|
-| Frontend | React, JavaScript |
+| Frontend | JavaScript, React |
 | Backend | Java, Spring Boot, Python, FastAPI |
 | DevOps | GitHub Actions, Docker, Nginx, AWS |
 
