@@ -1,7 +1,7 @@
 # CommitMe Backend Wiki
 
-### [CommitMe 바로가기(예정)](commit-me.com)
-[Backend Repository](https://github.com/100-hours-a-week/15-team-service-be)
+### [🔗 CommitMe 바로가기](commit-me.com)
+[Backend Repository](https://github.com/100-hours-a-week/15-team-service-be) <br />
 [Chat backend Repository](https://github.com/100-hours-a-week/15-team-service-chat)
 
 <br />
