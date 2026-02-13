@@ -26,7 +26,6 @@
 <h1> 🎨 FE Wiki </h1>
     <ul>
         <li><a href="https://github.com/100-hours-a-week/15-team-service-wiki/wiki/Frontend-Wiki"> FE Wiki</a> </li>
-        <li><a href="link"> 설계1) 제목</a> </li>
     </ul>
 
 <h1> 👾 AI Wiki </h1>
