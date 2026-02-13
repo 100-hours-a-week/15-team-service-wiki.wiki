@@ -20,11 +20,13 @@
 ## 개발 일정
 | 기간 | 주요 작업 |
 |------|-------------|
-| /DD ~ | 설계 |
-| /DD ~ | 설계 |
-| /DD ~ | 설계 |
-| /DD ~ | 설계 |
-| /DD ~ | 설계 |
+| 01/19 ~ 01/30 | [스프린트 1(V1 개발)](https://midnight-catcher-3a7.notion.site/1-2d17d817ab0a8168993ed4f4f270feeb?source=copy_link) |
+| 02/02 ~ 02/06 | V1 운영 |
+| 02/09 ~ 02/27 | [스프린트 2(V2 개발)](https://midnight-catcher-3a7.notion.site/2-2d17d817ab0a81e380bcc57912e48139?source=copy_link) |
+| 03/02 ~ 03/06 | V2 운영 |
+| 03/09 ~ 03/20 | [스프린트 3(V3 개발)](https://midnight-catcher-3a7.notion.site/3-2d17d817ab0a8196aa12d78fa3f2f532?source=copy_link) |
+
+클릭 시 구체적인 스프린트 플랜을 확인하실 수 있습니다.
 
 <br />
 
@@ -61,19 +63,10 @@ import 순서 |
 주석 스타일 | 
 
 ### 3. 커밋 메시지 컨벤션
-> 예시 
-<br>
-
-** 커밋 메시지는 type: message 형식을 따르며, 아래의 규칙을 따릅니다. **  
+> ** 커밋 메시지는 Type: message 형식을 따르며, 아래의 규칙을 따릅니다. **  
 
 **제목 규칙**
 
-- 제목은 다음 대소문자 스타일 중 하나를 따라야 합니다:
-    - sentence-case
-    - start-case
-    - pascal-case
-    - upper-case
-    - lower-case
 - 제목 끝에 마침표(.)를 사용하지 않습니다.
 - 제목은 최소 5자 이상이어야 합니다.
 - 전체 헤더는 72자를 초과하지 않아야 합니다.
@@ -92,17 +85,16 @@ test |
 deploy | 
 
 #### 커밋 메시지 형식
-<pre><code>type: 제목 (#이슈번호)
+<pre><code>Type: 제목
 
 본문 (선택 사항)
-
 </code></pre>
 
 예시
-<pre><code>feat: 기능 요약 (#이슈번호)
+<pre><code>feat: 기능 요약
 
-기능에 대한 간단한 설명 추가
-
+- 기능에 대한 간단한 설명
+- 이전에 비해 달라진 사항 요약
 </code></pre>
 
 ### 4. 추가 규칙
@@ -125,7 +117,8 @@ deploy |
 ## ERD
 > ERD 이미지 삽입
 
-[ERD Cloud (작성중)](https://www.erdcloud.com/d/fCfH9rQqNXPjAtYG2)
+[ERD 페이지](https://github.com/100-hours-a-week/15-team-service-wiki/wiki/%5BBE%5D-ERD)
+[ERD Cloud (작성 중)](https://www.erdcloud.com/d/fCfH9rQqNXPjAtYG2)
 
 <br />
 
@@ -134,8 +127,8 @@ deploy |
 2. [API 응답 규격](응답 규격 링크)
 3. [에러 메세지 목록](에러 목록 링크)
 
-- [API 명세서 - Google Sheet (작성중)](https://docs.google.com/spreadsheets/d/1JsrgAgVs8Fo7Fz9zryJ9MeqZxTijdXHMaHkTLxzco58/edit?usp=sharing)
-- [API 명세서 - Swagger (작성중)]()
+- [API 명세서 - Google Sheet](https://docs.google.com/spreadsheets/d/1JsrgAgVs8Fo7Fz9zryJ9MeqZxTijdXHMaHkTLxzco58/edit?usp=sharing)
+- [API 명세서 - Swagger (작성 중)]()
 
 <br />
 
