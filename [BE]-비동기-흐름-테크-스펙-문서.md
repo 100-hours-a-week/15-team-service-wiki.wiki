@@ -271,30 +271,31 @@ sequenceDiagram
 ### Mention Worker
 
 - 입력: `ChatMessageSent`
-- 역할: 멘션 여부 확인 후 대상 userId 목록 추출 → Notification 저장/발행
+- 역할:
+    - 멘션 여부 확인 후 대상 userId 목록 추출
+    - Notification 저장/발행
 - 멱등성
-    - `(messageId, userId)` UNIQUE로 중복 방지
+    - `(messageId, userId)` UNIQUE 제약
 - 처리 흐름
-    1. 멘션 파싱
-    2. MySQL notification 레코드 insert(멱등)
-    3. `NotificationRequested` 이벤트 발행
+    1. 채팅 내 멘션 존재 여부 확인
+    2. `NotificationRequested` 이벤트 발행
 - 실패/재시도
-    - MySQL insert 실패: NACK → Retry
-    - 발행 실패: publish-confirm 실패 시 재시도(또는 NACK 처리)
+    - 발행 실패 시 NACK 처리
 
 ### Notification Worker
 
 - 입력: `NotificationRequested`, `AIJobCompleted`, `AIJobFailed`
 - 역할
-    - MySQL notification 저장(필요 시) + SSE 전송
+    - MySQL notification 저장
+    - SSE 전송
 - 멱등성
     - `jobId` 또는 `(messageId, userId)` 기준 UNIQUE
 - SSE 보장 수준
     - Best-effort
-    - SSE 전송 실패 시에도 알림 레코드는 MySQL에 남아 “읽지 않은 알림 조회 API”로 복구 가능
+    - SSE 전송 실패 시에도 알림 레코드는 MySQL에 남기 때문에 알림 조회 API로 복구
 - 실패/재시도
-    - DB 저장 실패는 재시도 대상
-    - SSE 전송 실패는 재시도 여부 선택(보통은 재시도 X 또는 짧은 횟수로 제한)
+    - DB 저장 실패 시 재시도
+    - SSE 전송 실패는 재시도 하지 않음
 
 ## Failure Handling & Resilience
 
