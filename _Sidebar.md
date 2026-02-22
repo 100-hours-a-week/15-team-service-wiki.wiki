@@ -21,6 +21,7 @@
         <li><a href="https://github.com/100-hours-a-week/15-team-service-wiki/wiki/%5BBE%5D-ERD">ERD 설계</a> </li>
         <li><a href="https://github.com/100-hours-a-week/15-team-service-wiki/wiki/%5BBE%5D-%EA%B8%B0%EC%88%A0-%EC%8A%A4%ED%83%9D-%EC%84%A0%EC%A0%95">기술 스택 선정</a> </li>
         <li><a href="https://github.com/100-hours-a-week/15-team-service-wiki/wiki/%5BBE%5D-%ED%85%8C%ED%81%AC-%EC%8A%A4%ED%8E%99-%EB%AC%B8%EC%84%9C">테크 스펙 문서</a> </li>
+        <li><a href="https://github.com/100-hours-a-week/15-team-service-wiki/wiki/%5BBE%5D-%EB%B9%84%EB%8F%99%EA%B8%B0-%ED%9D%90%EB%A6%84-%ED%85%8C%ED%81%AC-%EC%8A%A4%ED%8E%99-%EB%AC%B8%EC%84%9C">비동기 흐름 테크 스펙 문서</a> </li>
     </ul>
 
 <h1> 🎨 FE Wiki </h1>
