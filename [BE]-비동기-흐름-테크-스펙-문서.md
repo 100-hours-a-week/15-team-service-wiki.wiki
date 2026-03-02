@@ -208,6 +208,7 @@ sequenceDiagram
 - 목적: 실시간 브로드캐스트
 - 구독 방식: `PSUBSCRIBE room:*` 형태의 전체 구독
     - 추후 세션이 존재하는 방만 구독하는 동적 구독으로 확장
+- 보장 수준: Best-effort (Exactly-once 전달을 보장하지 않으며, 상황에 따라 누락 또는 중복 가능)
 
 ### RabbitMQ
 
@@ -234,68 +235,159 @@ sequenceDiagram
 ### 채팅 라우팅 기준
 
 - 동일한 채팅방 내 채팅 순서 보장 필요
-- **샤딩 라우팅** 적용
-    - `shard = hash(chatRoomId) % N`
-    - 장점: chatRoomId가 항상 동일 shard로 가므로 방 단위 순서 유지 가능
-    - 단점: 같은 shard를 여러 방이 공유하므로 Head-of-Line Blocking 가능성 존재
+- **방별 큐** 적용
+    - 채팅방 단위로 큐를 나눔
+    - 선택 이유
+        - RabbitMQ Queue는 FIFO가 성립하므로 같은 방의 메시지는 늘 동일한 큐로 들어가도록 하여 순서보장이 가능
+        - 서비스 기획 상 채팅방의 개수가 8개 고정
+    - 단점 : 방이 늘어난다면 큐 생성, 관리 전략이 필요
+    - 처리 시작 순서 자체는 보장할 수 있으나, Consumer에서 메시지를 처리하는 과정에서 데이터베이스 저장 실패 등의 이유로 인해 재시도가 발생하며 메시지의 순서가 바뀔 수 있음
+- 그 외 고민해본 방법들
+    - 키 기반 파티셔닝 적용
+        - 장점: chatRoomId가 항상 동일 shard로 가므로 방 단위 순서 유지 가능
+        - 단점: 같은 shard를 여러 방이 공유하므로 Head-of-Line Blocking 가능성 존재
+        - 현재 서비스는 방의 수(8개)가 많지 않고 변경될 가능성이 적으므로 병목 현상이 발생할 수 있음을 알면서도 굳이 파티셔닝을 적용할 필요가 없다고 판단
+    - 샤드 라우팅 적용
+        - 전체적인 채팅 처리량을 늘릴 필요가 있을 때 적용 고려
+        - `shard = hash(chatRoomId) % N`
+        - 방 단위 순서를 샤드 단위로 보장
+
+---
 
 ## 워커 설계 (Worker Architecture)
 
 ### Outbox Publisher
 
+> 비즈니스 트랜잭션에서 Outbox 테이블에 적재된 이벤트를 MQ로 발행하고, publish-confirm 결과에 따라 PENDING, PUBLISHED, DEAD 상태로 관리하는 워커
+
+- 필드
+    - `id`
+    - `aggregateType` : 이벤트가 속한 비즈니스 엔티티 종류
+    - `aggregateId` : 해당 비즈니스 엔티티 식별자 (FK)
+    - `eventType` : 발생한 이벤트 타입
+    - `payload`
+    - `status` : PENDING, PUBLISHED, DEAD
+    - `attemptCount` : 재시도 횟수
+    - `nextAttemptAt` : 다음 재시도 실행 시간
+    - `publishedAt`
+    - `lastError`
+- 처리 방식 : publish-confirm ACK를 받으면 PUBLISHED로 전환
+    - NACK 혹은 타임아웃 발생 시 attemptCount 증가 후 재시도 스케쥴링
 - 실행 주기: 1초
+    - 재시도 : attemptCount에 따라 지수적 처리 (nextAttemptAt)
 - 배치 크기: 100개
 - 동시성 제어: `SELECT ... FOR UPDATE SKIP LOCKED`
-- 정리
-    - PUBLISHED/DEAD 상태 레코드 TTL 정책 및 배치 삭제 필요
+    - 중복 발행은 발생할 수 있지만, 이벤트 소비자가 이벤트를 멱등적으로 처리하여 중복 처리를 막고자 함
+- 데이터 정리
+    
+    단일 테이블 + 단순 배치 처리로 선택하되, 이벤트량이 늘어서 Outbox 테이블 사이즈 자체가 커져 성능에 문제가 생겼을 때 파티션 혹은 분리를 고려
+    
+    - **단일 테이블 + 단순 배치 처리**
+        - PUBLISHED 데이터 : 7일 보관 후 배치 삭제
+        - DEAD 데이터 : 분석 및 재처리를 위해 30일 보관 후 삭제
+        - 장점 : 구현, 운영 단순
+        - 단점 : row 수가 커지면 대량 DELETE로 인해 I/O, 락 경합 비용 증가 예상
+    - 단일 테이블 + 30일 파티션
+        - outbox 테이블 내 이벤트 유지, 30일 단위 파티션 생성
+        - 장점
+            - 구현, 운영 단순
+            - 만료 파티션 DROP으로 정리 가능해 대량 DELETE 대비 부하가 작고 예측 가능
+        - 단점
+            - PUBLISHED를 7일만 보관하고 싶어도 DEAD와 동일하게 유지해야 함
+            - 파티션 키에 맞춘 인덱스, 쿼리 설계 필요
+    - 테이블 분리
+        - outbox, outbox_published, outbox_dead 테이블 세 가지 분리
+        - 장점
+            - 보관 정책을 상태별로 다르게 최적화 가능
+            - 테이블, 인덱스가 작아져 조회, 락, 스캔 비용 감소
+        - 단점
+            - 상태 전환 시 다른 테이블로 이동시키는 작업이 필요해지는 등 구현, 운영 복잡도 증가
+            - 이동 작업에서 중복, 누락 방지를 위한 트랜잭션/재시도 설계 필요
 
 ### AI Job Worker
 
-- Consumer 동시성: 15
-- Prefetch: 2
-- 타임아웃: 5분
-- 재시도: 3회(권장) → DLQ
+> AI 작업을 AI 서버로 전송하고 작업 요청을 전송하였음을 데이터베이스에 작성하는 워커
+
+- 동시성: 5 (Listener concurrency)
+- Prefetch: 5
+- 타임아웃
+    - 전송 단계 타임아웃 **:** HTTP connect/read timeout → transient error면 최대 3회 retry
+    - 콜백 SLA 타임아웃 **:** 5분 내 미도착이면 FAILED(timeout) 처리 → 재시도 X
+- 재시도
+    - 전송 실패 시 최대 3회 시도 → DLQ
+    - 에러 혹은 타임아웃은 재시도 X
 - 멱등성
-    - 동일한 작업이 여러 번 발생하지 않도록 비관적 락 적용
+    - `(resume_id, version_no)`를 기준으로 동일한 작업이 여러 번 발생하지 않도록 비관적 락 적용
+- 처리 기준
+    1. AI 서버로 작업 요청 전송 후, `job_id` 수신
+    2. 데이터베이스 내 `job_id` 업데이트 및 `status=PROCESSING` 반영 완료 후 ACK 전송
 
 ### Chat DB Writer
 
-- 배치: 500개 또는 200ms 중 먼저 달성하는 조건
+> 채팅 데이터를 데이터베이스에 작성하는 워커
+
+- 500개 또는 200ms 중 먼저 달성하는 조건을 기준으로 배치 INSERT
+    - 실패 시 전체 재시도 처리
+    - 배치가 연속 3회 실패 시 특정 레코드의 사이즈 문제일 수 있어 배치를 반으로 쪼개어 재시도, 지속적으로 실패하는 한 건은 DLQ로 전송
 - 저장소: MongoDB
 - 멱등성
-    - `messageId` UNIQUE 제약 및 중복 시 무시
+    - `messageId` UNIQUE 제약
+    - 중복 시 이미 저장된 메시지로 간주하여 처리하지 않고 무시
+- 처리 기준 (ACK)
+    1. 배치 내 모든 메시지 INSERT 성공
+    2. 배치 내 모든 메시지가 중복 messageId로 이미 저장됨 판정
 - 실패/재시도
-    - MongoDB 저장 실패 시 NACK → Retry Queue로 이동
+    - 네트워크, 타임아웃, MongoDB 저장 실패 시 NACK → Retry Queue로 이동
     - 재시도 횟수 초과 시 DLQ
 
 ### Mention Worker
 
+> 채팅 내 멘션 존재 여부를 확인하고 대상 userId 목록을 추출, NotificationWorker로 알림 이벤트를 발행하는 워커
+
 - 입력: `ChatMessageSent`
-- 역할:
-    - 멘션 여부 확인 후 대상 userId 목록 추출
-    - Notification 저장/발행
+- 출력 : `NotificationRequested`
 - 멱등성
-    - `(messageId, userId)` UNIQUE 제약
+    - at-least-once (중복 발행 가능)
+    - 최종 중복 제거는 Notification Worker의 데이터베이스 UNIQUE 제약으로 처리
 - 처리 흐름
-    1. 채팅 내 멘션 존재 여부 확인
-    2. `NotificationRequested` 이벤트 발행
+    1. `ChatMessageSent` 수신
+    2. 메시지에서 멘션 파싱 및 대상 userId 목록 추출
+    3. 대상 userId별로 `NotificationRequested` 이벤트 발행
+- 처리 기준 (ACK)
+    - 모든 대상 userId에 대한 이벤트 발행 성공 시 publish-confirm ACK
+    - 일부라도 실패 시 NACK 처리, Retry
 - 실패/재시도
-    - 발행 실패 시 NACK 처리
+    - Transient error(브로커 일시 장애, 네트워크 타임아웃 등) : NACK → Retry Queue
+    - Persistent error(메시지 포맷 오류 등) : DLQ
 
 ### Notification Worker
 
+> 알림 데이터를 데이터베이스에 저장하고 SSE로 실시간 전달을 수행하는 워커
+
 - 입력: `NotificationRequested`, `AIJobCompleted`, `AIJobFailed`
-- 역할
-    - MySQL notification 저장
-    - SSE 전송
 - 멱등성
-    - `jobId` 또는 `(messageId, userId)` 기준 UNIQUE
-- SSE 보장 수준
-    - Best-effort
-    - SSE 전송 실패 시에도 알림 레코드는 MySQL에 남기 때문에 알림 조회 API로 복구
+    - 데이터베이스 UNIQUE 제약을 사용
+        - `jobId`
+        - `(messageId, userId)`
+    - 중복 이벤트 수신 시 DB upsert, 정상 처리 후 ACK
+- 처리 흐름
+    1. 이벤트 수신
+    2. 알림 레코드 데이터베이스 내 저장
+    3. SSE 전송
+- SSE 보장 수준 : Best-effort
+    - 오프라인, 네트워크 오류, 클라이언트 backpressure로 인한 전달 실패 가능
+    - 데이터베이스에 저장된 알림 레코드를 이용한 읽지 않은 알림 조회 API로 복구
+    - `Last-Event-ID` 기반 재연결
+- 처리 기준 (ACK)
+    - 데이터베이스 저장 성공 후 ACK 반환
+    - SSE 전송 성공 여부와 무관
 - 실패/재시도
-    - DB 저장 실패 시 재시도
+    - 데이터베이스 저장 실패
+        - Transient : NACK → Retry Queue
+        - Persistent : DLQ
     - SSE 전송 실패는 재시도 하지 않음
+
+---
 
 ## Failure Handling & Resilience
 
@@ -308,19 +400,43 @@ sequenceDiagram
     - 처리 성공 후 ACK
     - 실패 시 NACK → Retry Queue / DLQ
 
+### AI Job Worker
+
+**MQ 중복 전달 (at-least-once)**
+
+- 동일한 메시지가 여러 번 소비될 수 있음
+- `SELECT … FOR UPDATE`로 (resume_id, version_no)를 잠그고 조회, status가 QUEUED이 아니면 ACK 송신 후 종료하여 중복 실행 방지
+
+**AI 서버로의 요청 전송 성공 후 DB 업데이트 전 워커 다운**
+
+- AI 서버에는 작업이 생성되었는데 DB에는 job_id가 반영되지 않아 재시도 시 중복 작업이 생성될 수 있고, 해당 작업의 응답이 반환됐을 때 저장되지 않음
+- 처리
+    - 전송 재시도는 connect timeout, read timeout, TCP connection failure, 5xx 등 전송 실패로 확실한 transient error에 한해 최대 3회
+    - 그 외는 재시도 하지 않고 DLQ/FAILED 처리
+
+**status=PROCESSING 작업 콜백이 오지 않는 경우**
+
+- 스케줄러 혹은 별도 스캐너를 통해 started_at + 5분 초과 시 FAILED(timeout) 전환 및 `finished_at`, `error_log`에 원인 기록
+
+**DLQ 적재**
+
+- 원인
+    - AI 서버로의 요청 전송 3회 실패
+    - persistent error(스키마 불일치, 필수 필드 누락, validation 실패, 권한 문제(4xx) 등) 발생
+- DLQ 모니터링 알람, 운영자 재처리
+
 ### Chat DB Writer
 
-저장 실패 후 재시도 시 유실/중복 가능성이 있다.
+**채팅 내용 데이터베이스 저장 실패 후 재시도**
 
-- 유실 방지
-    - 처리 성공 전에는 ACK하지 않음 → 메시지는 큐에 남아 재전달 가능
+- 데이터 유실 가능
+    - 데이터베이스 처리 성공 전에는 ACK하지 않음 → 메시지는 큐에 남아 재전달 가능
 - 중복 발생 가능
     - 배치 insert가 부분 성공한 뒤 재시도하게 되면 이미 저장된 메시지 레코드가 다시 저장되려 할 수 있음
-        
-        ⇒ DB 단에서 `messageId` UNIQUE 제약을 걸고 duplicate ignore/upsert를 적용
-        
+    - DB 단에서 `messageId` UNIQUE 제약, 배치 INSERT 부분 성공 후 재시도가 아닌 전체 성공만 가능하도록 구현
 - Poison message 대응
-    - 동일 메시지가 반복 실패할 경우 DLQ로 격리
+    - 배치가 연속 3회 실패 시 특정 레코드의 사이즈 문제일 수 있음
+    - 배치를 반으로 쪼개어 재시도, 지속적으로 실패하는 한 건은 DLQ로 전송
     - DLQ는 운영자가 원인 분석 후 수동 재처리
 
 ### 장기 장애(AI Server) 대응
@@ -406,10 +522,10 @@ sequenceDiagram
         - Chat DB Writer: MongoDB 배치 저장
         - Mention Worker: 멘션 분석 → Notification 저장/발행
     - 라우팅:
-        - routingKey: `chat.shard.{i}` (샤딩) 또는 `chat.room.{chatRoomId}`(단일 소비 시)
+        - routingKey: `chat.room.{chatRoomId}`
     - 보장:
         - 저장/멘션: At-least-once
-        - 실시간 브로드캐스트(Redis): Best-effort
+        - 실시간 브로드캐스트(Redis Pub/Sub): Best-effort
 2. **알림 요청(NotificationRequested)**
     - 발행 시점: Mention Worker가 MySQL 저장 성공 후 발행
     - Payload:
