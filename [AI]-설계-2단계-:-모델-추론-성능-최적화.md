@@ -15,13 +15,15 @@
 | 변수          | 비교 항목                                               |
 | ----------- | --------------------------------------------------- |
 | 모델 크기       | 7B, 14B 등 파라미터 수에 따른 성능 차이                          |
-| 양자화 방식      | FP16, INT8, INT4 (AWQ, GPTQ) 등에 따른 성능/정확도 trade-off |
+| 양자화 방식      | FP16, INT8, INT4 등에 따른 성능/정확도 trade-off |
 | KV Cache 설정 | 캐시 크기, 압축 방식에 따른 메모리/속도 영향                          |
 | 최대 출력 길이    | max_tokens 설정에 따른 성능 변화                             |
 
 ---
 
 ## STT 성능 지표
+
+### Whisper 성능 지표
 
 | 지표                     | 설명                 | 단위    |
 | ---------------------- | ------------------ | ----- |
@@ -51,7 +53,8 @@
 |API|측정 포인트|
 |---|---|
 |`/api/v1/resume/generate`|비동기 작업 등록 시간 + 콜백까지 총 소요 시간|
-|`/api/v2/resume/edit`|동기 응답 시간|
-|`/api/v2/interview/generate`|LLM 질문 생성 시간|
-|`/api/v2/interview/stt`|STT 처리 시간|
-|`/api/v2/interview/result`|LLM 피드백 생성 시간|
+|`/api/v2/resume/edit`|비동기 작업 등록 시간 + 콜백까지 총 소요 시간|
+|`/api/v2/interview`|LLM 질문 생성 + 검증 시간|
+|`/api/v2/interview/chat`|LLM 채팅 응답 생성 시간|
+|`/api/v2/stt/transcribe`|STT 처리 시간|
+|`/api/v2/interview/end`|개별 피드백 병렬 생성 + 종합 피드백 생성 시간|
