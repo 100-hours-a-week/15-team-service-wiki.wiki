@@ -1,7 +1,7 @@
 # GitHub 분석을 통한 개발자 취업준비 지원 서비스 📱 CommitMe
 
 ### 프로젝트 기간: 2025.12.22 ~ 2026.03.26 <br>
-### [CommitMe 바로가기(예정)](your-link)
+### [CommitMe 바로가기](commit-me.com)
 
 <br>
 
@@ -38,8 +38,8 @@
 | day.hong(홍대의) | PM/클라우드 | - 기획 총괄 <br/> - 추가예정 |
 | jun.bae(배준범) | 클라우드 | - 클라우드 아키텍처 설계 <br> - 추가예정 |
 | joy.yoon(윤정온) | 클라우드 | - |
-| theta.shin(신윤지) | 백엔드 | 기획 <br/> 비즈니스 로직 구현 (추가예정) |
-| zero.ahn(안민영) | 백엔드 | 기획 <br/> 비즈니스 로직 구현 (추가예정) |
+| theta.shin(신윤지) | 백엔드 | - 기획 <br/> - 이력서/알림/채팅 등의 비즈니스 로직 구현 <br /> - 메시징 시스템 적용을 통한 비동기 흐름 구현 |
+| zero.ahn(안민영) | 백엔드 | - 기획 <br/> 비즈니스 로직 구현 (추가예정) |
 | ned.hong(홍성진) | AI | 모델 구성 및 최적화 <br/> - 추가예정 |
 
 <br>
@@ -48,8 +48,8 @@
 
 | 분류 | 기술 |
 |------|------|
-| Frontend | JavaScript, React |
-| Backend | Java, Spring Boot, Python, FastAPI |
+| Frontend | JavaScript, React, TailwindCSS |
+| Backend | Java, Spring Boot, Redis, Redis Pub/Sub, RabbitMQ, MySQL, MongoDB, Python, FastAPI |
 | DevOps | GitHub Actions, Docker, Nginx, AWS |
 
 <br>
@@ -62,9 +62,9 @@
 | 01/05 ~ 01/18 | 설계 (ERD, API, 인프라) 세팅 (Git, 서버, 디스콰이엇) |
 | 01/19 ~ 02/01 | MVP 개발 |
 | 02/02 ~ 02/08 | 1차 배포 및 출시 |
-| 02/09 ~ 03/01 | v2 업데이트 개발 |
+| 02/09 ~ 03/01 | V2 업데이트 개발 |
 | 03/02 ~ 03/08 | 2차 업데이트 배포 |
-| 03/09 ~ 03/22 | v3 업데이트 개발 |
+| 03/09 ~ 03/22 | V3 업데이트 개발 |
 | 03/23 ~ 03/26 | 3차 업데이트 배포 |
 
 <br>
@@ -75,7 +75,7 @@
 <br>
 
 ## API 명세서
-- [Google Sheet (작성중)](https://docs.google.com/spreadsheets/d/1JsrgAgVs8Fo7Fz9zryJ9MeqZxTijdXHMaHkTLxzco58/edit?usp=sharing)
+- [Google Sheet](https://docs.google.com/spreadsheets/d/1JsrgAgVs8Fo7Fz9zryJ9MeqZxTijdXHMaHkTLxzco58/edit?usp=sharing)
 
 <br>
 
