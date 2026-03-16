@@ -34,7 +34,7 @@
 
 ### 1. 코드 스타일 가이드
 
-1. EditorConfig 설정
+### 1-1. EditorConfig 설정
 
 설정 항목 | 값 | 설명
 -- | -- | --
@@ -106,21 +106,12 @@ Resolves: #42
 - 무엇을, 왜 변경했는지를 중심으로 작성합니다. 어떻게는 코드를 통해 설명합니다.
 - 변경으로 인한 사이드 이펙트나 주의사항이 있다면 명시해야 합니다.
 
-
-### 4. 추가 규칙
-> 예시 <br>
-<ul>
-<li>PR 제목은 커밋 메시지와 동일한 형식을 유지합니다.</li>
-<li>한 번의 PR은 하나의 목적을 가져야 합니다.</li>
-<li>코드 리뷰를 거친 후 병합을 수행합니다.</li>
-</ul>
-<p>이 컨벤션을 준수하여 팀의 코드 품질을 유지하고 원활한 협업을 진행합시다!</p>
-<!-- notionvc: template-id-placeholder -->
-
 <br />
 
 ## 트러블 슈팅
-- [1. 트러블 슈팅 제목](링크)
+- [[2026-02-15] 트러블슈팅-Redis 메시지 역직렬화 실패(LinkedHashMap 캐스팅 오류)](https://github.com/100-hours-a-week/15-team-service-wiki/issues/48)
+- [[2026-02-16] 트러블슈팅-SSE 연결 시 406 발생 및 연결 수립 실패](https://github.com/100-hours-a-week/15-team-service-wiki/issues/49)
+- [[2026-02-22] 트러블슈팅-SSE Async 재디스패치로 인한 401/403 재진입 로그 제거 ](https://github.com/100-hours-a-week/15-team-service-wiki/issues/50)
 
 <br />
 
@@ -138,7 +129,6 @@ Resolves: #42
 3. [에러 메세지 목록](에러 목록 링크)
 
 - [API 명세서 - Google Sheet](https://docs.google.com/spreadsheets/d/1JsrgAgVs8Fo7Fz9zryJ9MeqZxTijdXHMaHkTLxzco58/edit?usp=sharing)
-- [API 명세서 - Swagger (작성 중)]()
 
 <br />
 
