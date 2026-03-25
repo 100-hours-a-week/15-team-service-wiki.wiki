@@ -111,7 +111,10 @@ Resolves: #42
 ## 트러블 슈팅
 - [[2026-02-15] 트러블슈팅-Redis 메시지 역직렬화 실패(LinkedHashMap 캐스팅 오류)](https://github.com/100-hours-a-week/15-team-service-wiki/issues/48)
 - [[2026-02-16] 트러블슈팅-SSE 연결 시 406 발생 및 연결 수립 실패](https://github.com/100-hours-a-week/15-team-service-wiki/issues/49)
-- [[2026-02-22] 트러블슈팅-SSE Async 재디스패치로 인한 401/403 재진입 로그 제거 ](https://github.com/100-hours-a-week/15-team-service-wiki/issues/50)
+- [[2026-02-22] 트러블슈팅-SSE Async 재디스패치로 인한 401/403 재진입 로그 제거](https://github.com/100-hours-a-week/15-team-service-wiki/issues/50)
+- [[2026-03-19] 트러블슈팅-Batch 삭제 작업 시 페이징 오프셋 사용으로 인한 삭제 누락 해결](https://github.com/100-hours-a-week/15-team-service-wiki/issues/85)
+- [[2026-03-19] 트러블슈팅-프로덕션 Outbox RabbitMQ publish TimeoutException 이슈](https://github.com/100-hours-a-week/15-team-service-wiki/issues/89)
+- [[2026-03-21] 트러블슈팅-스케줄러 스레드 블로킹으로 인한 Outbox RabbitMQ confirm 대기](https://github.com/100-hours-a-week/15-team-service-wiki/issues/90)
 
 <br />
 
